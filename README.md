@@ -1,75 +1,40 @@
-# React + TypeScript + Vite
+# Rumah-Sakit
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Platform website rumah sakit multi-tenant (SaaS). Satu aplikasi melayani banyak rumah sakit,
+dengan data terisolasi per `hospital_id` melalui Supabase PostgreSQL + RLS.
 
-Currently, two official plugins are available:
+**Stack:** React, TypeScript, Vite, Tailwind CSS v4, shadcn/ui, Supabase. Hosting: Cloudflare Pages.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Lanjut dari mana?
+Baca `docs/PROGRESS.md` (status fase), lalu `docs/DECISIONS.md` dan `docs/ARCHITECTURE.md`.
 
-## React Compiler
+## Setup dari nol
+Prasyarat: Node >= 20.19, pnpm 12.21.0 (dikunci lewat `packageManager`), Git.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git clone https://github.com/project-soe/Rumah-Sakit.git
+cd Rumah-Sakit
+pnpm install
+cp .env.example .env.local   # isi VITE_SUPABASE_PUBLISHABLE_KEY
+pnpm dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Hanya publishable key yang boleh ada di frontend. Jangan pernah memakai `service_role` key di sini.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Di Kali PRoot/Android, jika muncul `spawn ENOEXEC`, lihat `docs/TROUBLESHOOTING.md`.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Perintah harian
+| Perintah | Fungsi |
+|----------|--------|
+| `pnpm dev` | Dev server (jalankan satu saja untuk hemat RAM) |
+| `pnpm typecheck` | Cek tipe TypeScript |
+| `pnpm lint` | ESLint |
+| `pnpm build` | Build produksi |
 
-```
+## Batas free tier
+Supabase Free dan Cloudflare Pages Free punya batas storage, bandwidth, dan jumlah build,
+serta project Supabase Free dapat dijeda saat tidak aktif. Periksa angka terbaru di halaman
+harga resmi masing-masing sebelum produksi.
+
+## Dokumentasi
+`docs/PROGRESS.md`, `docs/DECISIONS.md`, `docs/ARCHITECTURE.md`, `docs/TROUBLESHOOTING.md`, `CONTRIBUTING.md`.
