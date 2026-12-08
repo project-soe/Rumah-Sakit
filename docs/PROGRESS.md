@@ -36,6 +36,7 @@ Perbarui file ini di akhir setiap fase atau fitur.
 - `20261208091000_rls_core.sql`: helper (is_superadmin, is_hospital_member, is_hospital_admin, is_admin_of_user), grant minimum, 23 policy. Sudah diterapkan, 17 skenario isolasi tenant lolos (2026-12-08).
 - `20261208092000_hospital_profile_contact_theme.sql`: hospital_profiles, hospital_contacts, hospital_themes, helper is_hospital_public. Sudah diterapkan, 15 skenario isolasi lolos.
 - `20261208093000_staff_content.sql`: departments, doctors, doctor_schedules, doctor_credentials (STR terpisah, admin-only), nurses. Kunci komposit (id, hospital_id). Sudah diterapkan, 22 skenario lolos.
+- `20261208094000_infrastructure_content.sql`: room_categories, hospital_rooms (publik), hospital_room_operations (internal), hospital_facilities, hospital_services, hospital_operating_hours. Sudah diterapkan, 26 skenario lolos.
 
 ## Bug / Catatan Diketahui
 
