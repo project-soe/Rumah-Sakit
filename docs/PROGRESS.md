@@ -4,16 +4,18 @@ Perbarui file ini di akhir setiap fase atau fitur.
 
 ## Status Fase
 
-| Fase | Nama                | Status   |
-| ---- | ------------------- | -------- |
-| 1    | Project Foundation  | Selesai  |
-| 2    | Database Foundation | Berjalan |
-| 3    | Authentication      | Belum    |
-| 4    | Superadmin          | Belum    |
-| 5    | Hospital CMS        | Belum    |
-| 6    | Public Website      | Belum    |
-| 7    | Security & Testing  | Belum    |
-| 8    | Deployment          | Belum    |
+| Fase | Nama                               | Status   |
+| ---- | ---------------------------------- | -------- |
+| 1    | Project Foundation                 | Selesai  |
+| 2    | Database Foundation                | Berjalan |
+| 3    | Authentication                     | Belum    |
+| 4    | Superadmin                         | Belum    |
+| 5    | Hospital CMS                       | Belum    |
+| 6    | Public Website                     | Belum    |
+| 7    | Security & Testing                 | Belum    |
+| 8    | Deployment                         | Belum    |
+| 9    | Registrasi Online (spesifikasi 09) | Belum    |
+| 10   | Pasien dan RME (spesifikasi 10)    | Belum    |
 
 ## Selesai (Fase 1)
 
@@ -37,6 +39,7 @@ Perbarui file ini di akhir setiap fase atau fitur.
 - `20261208092000_hospital_profile_contact_theme.sql`: hospital_profiles, hospital_contacts, hospital_themes, helper is_hospital_public. Sudah diterapkan, 15 skenario isolasi lolos.
 - `20261208093000_staff_content.sql`: departments, doctors, doctor_schedules, doctor_credentials (STR terpisah, admin-only), nurses. Kunci komposit (id, hospital_id). Sudah diterapkan, 22 skenario lolos.
 - `20261208094000_infrastructure_content.sql`: room_categories, hospital_rooms (publik), hospital_room_operations (internal), hospital_facilities, hospital_services, hospital_operating_hours. Sudah diterapkan, 26 skenario lolos.
+- `20261208095000_content_management.sql`: news_categories, news, gallery_albums, gallery_images, testimonials, hospital_pages, homepage_sections. Sudah diterapkan, 27 skenario lolos.
 
 ## Bug / Catatan Diketahui
 
@@ -45,3 +48,15 @@ Perbarui file ini di akhir setiap fase atau fitur.
 ## Langkah Berikutnya
 
 Mulai Fase 2: ERD dan migration pertama (core schema, tenant membership, RLS).
+
+## Sisa Fase 2
+
+- navigation_menus, navigation_items, hospital_seo, media_assets
+- audit_logs (append-only), invitations, subscription_plans, tenant_subscriptions
+- Kebijakan Storage dan retrofit validasi path pada tabel lama
+- Seed data demo dan tes isolasi sebagai file di tests/
+
+## Modul Lanjutan (spesifikasi 09 dan 10)
+
+Dikerjakan setelah MVP (Fase 9 dan 10). Permission granular dirancang sejak Fase 3. Jangan memakai
+data pasien nyata sebelum keputusan hosting, keamanan, dan regulasi diverifikasi.
