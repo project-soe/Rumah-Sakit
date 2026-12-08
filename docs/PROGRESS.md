@@ -4,16 +4,16 @@ Perbarui file ini di akhir setiap fase atau fitur.
 
 ## Status Fase
 
-| Fase | Nama                | Status  |
-| ---- | ------------------- | ------- |
-| 1    | Project Foundation  | Selesai |
-| 2    | Database Foundation | Belum   |
-| 3    | Authentication      | Belum   |
-| 4    | Superadmin          | Belum   |
-| 5    | Hospital CMS        | Belum   |
-| 6    | Public Website      | Belum   |
-| 7    | Security & Testing  | Belum   |
-| 8    | Deployment          | Belum   |
+| Fase | Nama                | Status   |
+| ---- | ------------------- | -------- |
+| 1    | Project Foundation  | Selesai  |
+| 2    | Database Foundation | Berjalan |
+| 3    | Authentication      | Belum    |
+| 4    | Superadmin          | Belum    |
+| 5    | Hospital CMS        | Belum    |
+| 6    | Public Website      | Belum    |
+| 7    | Security & Testing  | Belum    |
+| 8    | Deployment          | Belum    |
 
 ## Selesai (Fase 1)
 
@@ -32,7 +32,8 @@ Perbarui file ini di akhir setiap fase atau fitur.
 
 ## Migration
 
-Belum ada.
+- `20261208090000_core_tables.sql`: profiles, hospitals, user_roles, hospital_members, platform_settings. Sudah diterapkan di Supabase (dicek: 5 tabel, RLS aktif). Policy RLS belum ada.
+- `20261208091000_rls_core.sql`: helper (is_superadmin, is_hospital_member, is_hospital_admin, is_admin_of_user), grant minimum, 23 policy. Sudah diterapkan, 17 skenario isolasi tenant lolos (2026-12-08).
 
 ## Bug / Catatan Diketahui
 
