@@ -21,11 +21,11 @@ Perbarui file ini di akhir setiap fase atau fitur.
 - shadcn/ui (komponen: button)
 - Struktur folder sesuai rencana
 - `.env.example`
+- README, CONTRIBUTING, ARCHITECTURE, EditorConfig, template PR
 
 ## Belum (Fase 1)
 - Supabase client + validasi env
-- Prettier, `.editorconfig`, template PR
-- README, CONTRIBUTING, ARCHITECTURE
+- Prettier
 
 ## Migration
 Belum ada.
