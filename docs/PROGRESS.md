@@ -33,6 +33,7 @@ Perbarui file ini di akhir setiap fase atau fitur.
 ## Migration
 
 - `20261208090000_core_tables.sql`: profiles, hospitals, user_roles, hospital_members, platform_settings. Sudah diterapkan di Supabase (dicek: 5 tabel, RLS aktif). Policy RLS belum ada.
+- `20261208091000_rls_core.sql`: helper (is_superadmin, is_hospital_member, is_hospital_admin, is_admin_of_user), grant minimum, 23 policy. Sudah diterapkan, 17 skenario isolasi tenant lolos (2026-12-08).
 
 ## Bug / Catatan Diketahui
 
