@@ -6,6 +6,7 @@ import { LoginPage, ResetPasswordPage } from '@/features/auth/login-page'
 import { navigate } from '@/app/router/navigation'
 import { SuperadminDashboard } from '@/features/superadmin/superadmin-dashboard'
 import { HospitalAdminDashboard } from '@/features/hospital-admin/hospital-admin-dashboard'
+import { AcceptInvitationPage } from '@/features/auth/accept-invitation-page'
 
 function LoadingScreen() {
   return (
@@ -111,6 +112,7 @@ function AppRoutes() {
   }, [])
 
   useEffect(() => {
+    if (path === '/accept-invitation') return
     if (loading || accessLoading) return
     const hasAccess = isSuperadmin || memberships.some((membership) => membership.role === 'hospital_admin')
     if (!session && path !== '/login') navigate('/login', true)
@@ -119,10 +121,11 @@ function AppRoutes() {
     else if (session && path === '/superadmin' && !isSuperadmin) navigate(hasAccess ? '/dashboard' : '/no-access', true)
     else if (session && path !== '/reset-password' && !hasAccess && path !== '/no-access') navigate('/no-access', true)
     else if (session && path === '/no-access' && hasAccess) navigate(isSuperadmin ? '/superadmin' : '/dashboard', true)
-    else if (!['/login', '/dashboard', '/superadmin', '/no-access', '/reset-password'].includes(path)) navigate(session ? (hasAccess ? (isSuperadmin ? '/superadmin' : '/dashboard') : '/no-access') : '/login', true)
+    else if (!['/login', '/dashboard', '/superadmin', '/no-access', '/reset-password', '/accept-invitation'].includes(path)) navigate(session ? (hasAccess ? (isSuperadmin ? '/superadmin' : '/dashboard') : '/no-access') : '/login', true)
   }, [session, loading, accessLoading, isSuperadmin, memberships.length, path])
 
   if (loading || (session && accessLoading)) return <LoadingScreen />
+  if (path === '/accept-invitation') return <AcceptInvitationPage />
   if (path === '/reset-password' && session) return <ResetPasswordPage />
   if (!session) return <LoginPage />
   if (path === '/no-access') return <NoAccessPage />
