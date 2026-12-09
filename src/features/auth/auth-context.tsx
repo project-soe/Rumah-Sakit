@@ -102,11 +102,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setFullName(profileResult.data.full_name)
       setIsSuperadmin((rolesResult.data ?? []).some((role) => role.role === 'superadmin'))
+
+      const membershipRows = membershipsResult.data ?? []
+      const hospitalIds = membershipRows.map((membership) => membership.hospital_id)
+      const activeHospitals =
+        hospitalIds.length > 0
+          ? await supabase.from('hospitals').select('id').in('id', hospitalIds)
+          : { data: [], error: null }
+      if (!active) return
+      const activeHospitalIds = new Set((activeHospitals.data ?? []).map((hospital) => hospital.id))
+
       setMemberships(
-        (membershipsResult.data ?? []).map((membership) => ({
-          hospitalId: membership.hospital_id,
-          role: membership.role as HospitalMembership['role'],
-        })),
+        membershipRows
+          .filter((membership) => activeHospitalIds.has(membership.hospital_id))
+          .map((membership) => ({
+            hospitalId: membership.hospital_id,
+            role: membership.role as HospitalMembership['role'],
+          })),
       )
       setAccessLoading(false)
     })()
