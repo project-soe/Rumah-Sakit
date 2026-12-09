@@ -5,42 +5,31 @@ Supabase project ref: `ewpdrkfecodnizdpyzlx`
 
 ## Migration source and synchronization
 
-The canonical SQL for the ten migrations recorded before the security-hardening migration was recovered directly from `supabase_migrations.schema_migrations.statements` in the live project. These files are committed using the exact remote version and name:
+The repository tracks 13 canonical SQL migrations in `supabase/migrations/`.
 
-| Version | Name | Repository source |
-|---|---|---|
-| 20261208103525 | hospital_profile_contact_theme | `migrations/20261208103525_hospital_profile_contact_theme.sql` |
-| 20261208103754 | staff_content | `migrations/20261208103754_staff_content.sql` |
-| 20261208104253 | infrastructure_content | `migrations/20261208104253_infrastructure_content.sql` |
-| 20261208165243 | content_management | `migrations/20261208165243_content_management.sql` |
-| 20261208235104 | audit_logs | `migrations/20261208235104_audit_logs.sql` |
-| 20261208235209 | fix_audit_redaction_triggers | `migrations/20261208235209_fix_audit_redaction_triggers.sql` |
-| 20261209043119 | navigation_seo_media | `migrations/20261209043119_navigation_seo_media.sql` |
-| 20261209044257 | invitations_subscriptions | `migrations/20261209044257_invitations_subscriptions.sql` |
-| 20261209044815 | storage_hospital_assets | `migrations/20261209044815_storage_hospital_assets.sql` |
-| 20261209045302 | index_doctor_credentials_hospital | `migrations/20261209045302_index_doctor_credentials_hospital.sql` |
-| 20261209091926 | revoke_public_execution_rls_auto_enable | `migrations/20261209091926_revoke_public_execution_rls_auto_enable.sql` |
+The SQL for the eleven historical migrations (the ten module migrations plus the security-hardening migration) was recovered from `supabase_migrations.schema_migrations.statements` in the live project and committed with the exact remote version/name pairs.
 
-The uploaded local archive also contained the two foundational migrations `20261208090000_core_tables.sql` and `20261208091000_rls_core.sql`. The live database already contains the corresponding core tables, helper functions, grants and RLS policies, but these two versions were absent from the remote migration history. They are preserved in this repository and must be registered as already applied with `supabase migration repair`; **do not execute them against the existing live database**.
+The uploaded local archive supplied the two foundational migrations:
+- `20261208090000_core_tables.sql`
+- `20261208091000_rls_core.sql`
 
-## Repair the two missing history entries
+The live schema already contained the objects from these two foundation migrations, but their version records were initially absent from remote history. They were registered as applied using `supabase migration repair`; their SQL was **not** re-executed against production.
 
-From the repository root, authenticate and link to the exact project, then inspect the migration list:
+## Current migration status
+
+Verified on 2026-12-09 against Supabase project ref `ewpdrkfecodnizdpyzlx`:
+- 13 migration versions are recorded in remote migration history.
+- The two foundation versions and all eleven historical/module/security versions are present.
+- The user also confirmed that the CLI local/remote migration list is fully synchronized.
+
+To recheck from the repository root:
 
 ```bash
-supabase login
 supabase link --project-ref ewpdrkfecodnizdpyzlx
-supabase migration list
+supabase migration list --remote
 ```
 
-After confirming the linked project ref is `ewpdrkfecodnizdpyzlx`, register only the two core migrations as applied. This changes migration history only; it does not execute their SQL:
-
-```bash
-supabase migration repair 20261208090000 20261208091000 --status applied
-supabase migration list
-```
-
-Expected result: all 13 local versions match the 13 remote versions. If the list does not match exactly, stop. Do not run `supabase db push`, `supabase db reset`, or any repair against other versions until the mismatch is investigated.
+Expected result: all 13 local versions match the 13 remote versions. If they do not match, stop and investigate. Do not run `supabase db push`, `supabase db reset`, or repair unrelated versions as a shortcut.
 
 ## Current schema inventory
 
