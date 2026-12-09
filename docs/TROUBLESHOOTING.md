@@ -26,3 +26,8 @@ Jangan pakai `baseUrl`. Alias cukup lewat `paths` di `tsconfig.app.json`.
 Gejala: kolom sensitif tercatat polos di audit_logs. Penyebab: dua array paralel (tabel dan kolom
 yang disamarkan) tidak sejajar. Pelajaran: setiap perubahan pada trigger audit wajib disertai tes
 yang memeriksa isi log (lihat skenario L1 sampai L8 di riwayat Fase 2).
+
+## DELETE langsung ke storage.objects ditolak
+
+Supabase memasang trigger protect_objects_delete. Hapus file lewat Storage API. Untuk tes SQL
+saja: select set_config('storage.allow_delete_query', 'true', true) di transaksi yang sama.

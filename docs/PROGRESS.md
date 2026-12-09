@@ -44,6 +44,7 @@ Perbarui file ini di akhir setiap fase atau fitur.
 - `20261208096100_fix_audit_redaction_triggers.sql`: perbaikan penyamaran str_number (bug ditemukan tes, tidak ada data bocor). Keduanya sudah diterapkan, 25 skenario lolos.
 - `20261208097000_navigation_seo_media.sql`: navigation_menus, navigation_items, hospital_seo, media_assets (+ retrofit namespace path tabel lama). Sudah diterapkan, 39 skenario lolos.
 - `20261208098000_invitations_subscriptions.sql`: subscription_plans (4 paket), tenant_subscriptions, invitations, penegakan batas paket di database, create_invitation, accept_invitation, tenant_usage. Sudah diterapkan, 50 skenario lolos (balapan serentak belum teruji).
+- `20261208099000_storage_hospital_assets.sql`: bucket hospital-assets (publik, gambar, 5 MB), policy Storage per tenant, path kanonik, selaras dengan media_assets. Sudah diterapkan, 34 skenario lolos (via SQL, belum via Storage API).
 
 ## Bug / Catatan Diketahui
 
@@ -55,7 +56,6 @@ Mulai Fase 2: ERD dan migration pertama (core schema, tenant membership, RLS).
 
 ## Sisa Fase 2
 
-- Kebijakan Storage (bucket, MIME, ukuran, akses per folder tenant)
 - Seed data demo dan tes isolasi sebagai file di tests/
 
 ## Modul Lanjutan (spesifikasi 09 dan 10)
