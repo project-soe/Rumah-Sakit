@@ -4,6 +4,7 @@ import { AuthProvider } from '@/features/auth/auth-context'
 import { useAuth } from '@/features/auth/use-auth'
 import { LoginPage, ResetPasswordPage } from '@/features/auth/login-page'
 import { navigate } from '@/app/router/navigation'
+import { SuperadminDashboard } from '@/features/superadmin/superadmin-dashboard'
 
 function LoadingScreen() {
   return (
@@ -124,7 +125,7 @@ function AppRoutes() {
   if (path === '/reset-password' && session) return <ResetPasswordPage />
   if (!session) return <LoginPage />
   if (path === '/no-access') return <NoAccessPage />
-  return <DashboardPage superadmin={path === '/superadmin'} />
+  return path === '/superadmin' ? <SuperadminDashboard /> : <DashboardPage />
 }
 
 export default function App() {
