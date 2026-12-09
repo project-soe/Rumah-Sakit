@@ -67,7 +67,7 @@ export function AcceptInvitationPage() {
       return
     }
     if (data.session) {
-      attempted.current = false
+      attempted.current = true
       setStage('accepting')
       const { error: acceptError } = await supabase.rpc('accept_invitation', { p_token: token })
       if (acceptError) {
