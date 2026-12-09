@@ -16,3 +16,7 @@
 | 12  | Permission tulis Hospital Staff ditunda ke Fase 3 dan 4                                   | Matriks permission dirancang bersama role klinis                                                      |
 | 13  | Kolom path media wajib berawalan hospital_id dan tanpa dua titik                          | Isolasi namespace storage. Tabel lama diretrofit bersama kebijakan Storage                            |
 | 14  | Isi JSON homepage hanya divalidasi bentuk dan ukuran di database                          | Frontend wajib sanitasi, jangan render HTML mentah atau URL javascript:                               |
+| 15  | audit_logs tanpa foreign key ke hospitals dan users                                       | Riwayat tetap ada saat tenant atau user dihapus                                                       |
+| 16  | Log bersensitivitas clinical tidak terbaca admin maupun superadmin lewat policy standar   | Spesifikasi 10. Akses dirancang bersama has_permission() di modul klinis                              |
+| 17  | Kolom sensitif disamarkan di audit (str_number, internal_notes)                           | Log tidak boleh menjadi jalan pintas membaca data yang dibatasi                                       |
+| 18  | Retensi dan pembersihan audit_logs belum ada                                              | Butuh fungsi khusus yang mengizinkan hapus terkontrol, dikerjakan terpisah                            |

@@ -20,3 +20,9 @@ Solusi: pastikan `tsconfig.json` root berisi `files: []` dan `references`, lalu 
 ## `baseUrl is deprecated` (TypeScript 6)
 
 Jangan pakai `baseUrl`. Alias cukup lewat `paths` di `tsconfig.app.json`.
+
+## Daftar argumen trigger dari array paralel bisa bergeser
+
+Gejala: kolom sensitif tercatat polos di audit_logs. Penyebab: dua array paralel (tabel dan kolom
+yang disamarkan) tidak sejajar. Pelajaran: setiap perubahan pada trigger audit wajib disertai tes
+yang memeriksa isi log (lihat skenario L1 sampai L8 di riwayat Fase 2).
