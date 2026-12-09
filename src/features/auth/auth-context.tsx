@@ -1,34 +1,12 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react'
-import type { Session } from '@supabase/supabase-js'
+import { AuthContext, type HospitalMembership } from './auth-context-value'
 import { supabase } from '@/lib/supabase'
-
-type HospitalMembership = {
-  hospitalId: string
-  role: 'hospital_admin' | 'hospital_staff'
-}
-
-type AuthContextValue = {
-  session: Session | null
-  loading: boolean
-  accessLoading: boolean
-  fullName: string | null
-  isSuperadmin: boolean
-  memberships: HospitalMembership[]
-  signIn: (email: string, password: string) => Promise<string | null>
-  signOut: () => Promise<void>
-  sendPasswordReset: (email: string) => Promise<string | null>
-  updatePassword: (password: string) => Promise<string | null>
-}
-
-export const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
