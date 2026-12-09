@@ -20,3 +20,7 @@
 | 16  | Log bersensitivitas clinical tidak terbaca admin maupun superadmin lewat policy standar   | Spesifikasi 10. Akses dirancang bersama has_permission() di modul klinis                              |
 | 17  | Kolom sensitif disamarkan di audit (str_number, internal_notes)                           | Log tidak boleh menjadi jalan pintas membaca data yang dibatasi                                       |
 | 18  | Retensi dan pembersihan audit_logs belum ada                                              | Butuh fungsi khusus yang mengizinkan hapus terkontrol, dikerjakan terpisah                            |
+| 19  | SVG tidak diizinkan sebagai unggahan                                                      | SVG dapat memuat skrip (XSS). Pakai JPEG, PNG, WebP, AVIF, PDF                                        |
+| 20  | Menu navigasi maksimal dua tingkat, tautan divalidasi di database                         | Mencegah javascript:, //host, dan http:// pada menu                                                   |
+| 21  | SEO baru tingkat situs. Meta per halaman (berita, halaman) belum ada                      | Ditambahkan sebagai kolom di fase CMS jika dibutuhkan                                                 |
+| 22  | media_assets hanya registri. Tampilan publik memakai kolom path pada tabel konten         | Menjaga RLS publik sederhana, kuota storage dihitung dari registri                                    |
