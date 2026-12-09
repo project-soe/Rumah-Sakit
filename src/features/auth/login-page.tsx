@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowRight, Eye, EyeOff, HeartPulse, ShieldCheck } from 'lucide-react'
-import { useAuth } from './auth-context'
+import { useAuth } from './use-auth'
 import { navigate } from '@/app/router/navigation'
 
 export function LoginPage() {
