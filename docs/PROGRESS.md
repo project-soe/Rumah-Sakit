@@ -40,6 +40,8 @@ Perbarui file ini di akhir setiap fase atau fitur.
 - `20261208093000_staff_content.sql`: departments, doctors, doctor_schedules, doctor_credentials (STR terpisah, admin-only), nurses. Kunci komposit (id, hospital_id). Sudah diterapkan, 22 skenario lolos.
 - `20261208094000_infrastructure_content.sql`: room_categories, hospital_rooms (publik), hospital_room_operations (internal), hospital_facilities, hospital_services, hospital_operating_hours. Sudah diterapkan, 26 skenario lolos.
 - `20261208095000_content_management.sql`: news_categories, news, gallery_albums, gallery_images, testimonials, hospital_pages, homepage_sections. Sudah diterapkan, 27 skenario lolos.
+- `20261208096000_audit_logs.sql`: audit_logs append-only, trigger audit pada 22 tabel, write_audit_log.
+- `20261208096100_fix_audit_redaction_triggers.sql`: perbaikan penyamaran str_number (bug ditemukan tes, tidak ada data bocor). Keduanya sudah diterapkan, 25 skenario lolos.
 
 ## Bug / Catatan Diketahui
 
@@ -52,7 +54,7 @@ Mulai Fase 2: ERD dan migration pertama (core schema, tenant membership, RLS).
 ## Sisa Fase 2
 
 - navigation_menus, navigation_items, hospital_seo, media_assets
-- audit_logs (append-only), invitations, subscription_plans, tenant_subscriptions
+- invitations, subscription_plans, tenant_subscriptions
 - Kebijakan Storage dan retrofit validasi path pada tabel lama
 - Seed data demo dan tes isolasi sebagai file di tests/
 
