@@ -232,7 +232,10 @@ export function SuperadminDashboard() {
   }, [])
 
   useEffect(() => {
-    void Promise.resolve().then(() => loadData())
+    const timer = window.setTimeout(() => {
+      void loadData()
+    }, 0)
+    return () => window.clearTimeout(timer)
   }, [loadData])
 
   const filteredHospitals = useMemo(() => {
