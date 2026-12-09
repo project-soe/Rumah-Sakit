@@ -28,7 +28,7 @@ type AuthContextValue = {
   updatePassword: (password: string) => Promise<string | null>
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null)
+export const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
@@ -69,16 +69,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true
     const userId = session?.user.id
 
-    if (!userId) {
-      setFullName(null)
-      setIsSuperadmin(false)
-      setMemberships([])
-      setAccessLoading(false)
-      return
-    }
+    // Defer state updates until after the effect has returned. This also
+    // prevents stale access data from being retained between auth sessions.
+    void Promise.resolve().then(async () => {
+      if (!active) return
 
-    setAccessLoading(true)
-    void (async () => {
+      if (!userId) {
+        setFullName(null)
+        setIsSuperadmin(false)
+        setMemberships([])
+        setAccessLoading(false)
+        return
+      }
+
+      setAccessLoading(true)
       const [profileResult, rolesResult, membershipsResult] = await Promise.all([
         supabase.from('profiles').select('full_name,is_active').eq('id', userId).maybeSingle(),
         supabase.from('user_roles').select('role').eq('user_id', userId),
@@ -121,7 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           })),
       )
       setAccessLoading(false)
-    })()
+    })
 
     return () => {
       active = false
@@ -180,8 +184,3 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (!context) throw new Error('useAuth harus digunakan di dalam AuthProvider')
-  return context
-}
