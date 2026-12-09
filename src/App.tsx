@@ -5,6 +5,7 @@ import { useAuth } from '@/features/auth/use-auth'
 import { LoginPage, ResetPasswordPage } from '@/features/auth/login-page'
 import { navigate } from '@/app/router/navigation'
 import { SuperadminDashboard } from '@/features/superadmin/superadmin-dashboard'
+import { HospitalAdminDashboard } from '@/features/hospital-admin/hospital-admin-dashboard'
 
 function LoadingScreen() {
   return (
@@ -125,7 +126,7 @@ function AppRoutes() {
   if (path === '/reset-password' && session) return <ResetPasswordPage />
   if (!session) return <LoginPage />
   if (path === '/no-access') return <NoAccessPage />
-  return path === '/superadmin' ? <SuperadminDashboard /> : <DashboardPage />
+  return path === '/superadmin' ? <SuperadminDashboard /> : <HospitalAdminDashboard />
 }
 
 export default function App() {
