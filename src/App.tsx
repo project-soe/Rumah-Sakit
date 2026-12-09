@@ -27,7 +27,7 @@ function NoAccessPage() {
         <h1 className="mt-5 font-heading text-3xl">Akses belum tersedia</h1>
         <p className="mt-3 text-sm leading-6 text-slate-500">
           Akun berhasil masuk, tetapi belum memiliki peran Superadmin atau keanggotaan rumah sakit yang aktif.
-          Hubungi administrator platform untuk mendapatkan akses.
+          Hubungi administrator platform untuk mendapatkan peran yang sesuai.
         </p>
         <button onClick={() => void signOut()} className="mt-7 rounded-xl bg-[#123b46] px-5 py-3 text-sm font-semibold text-white">
           Keluar dari akun
@@ -112,7 +112,7 @@ function AppRoutes() {
 
   useEffect(() => {
     if (loading || accessLoading) return
-    const hasAccess = isSuperadmin || memberships.length > 0
+    const hasAccess = isSuperadmin || memberships.some((membership) => membership.role === 'hospital_admin')
     if (!session && path !== '/login') navigate('/login', true)
     else if (session && path === '/login') navigate(isSuperadmin ? '/superadmin' : hasAccess ? '/dashboard' : '/no-access', true)
     else if (session && path === '/dashboard' && isSuperadmin) navigate('/superadmin', true)
