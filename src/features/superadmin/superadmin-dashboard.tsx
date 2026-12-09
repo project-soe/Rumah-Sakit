@@ -419,7 +419,7 @@ export function SuperadminDashboard() {
               </>
             ) : (
               <>
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[0.17em] text-teal-700">Tenant management</p><h1 className="mt-2 font-heading text-3xl text-slate-900 sm:text-[38px]">Rumah sakit</h1><p className="mt-2 text-sm text-slate-500">Kelola tenant dan status website rumah sakit.</p></div><div className="flex flex-wrap gap-2"><button onClick={() => setShowInviteAdmin(true)} disabled={!hospitals.some((hospital) => hospital.status === 'active')} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"><Mail className="size-4" /> Undang admin</button><button onClick={() => setShowCreate(true)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#123b46] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1b5360]"><Plus className="size-4" /> Tambah rumah sakit</button></div>
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[0.17em] text-teal-700">Tenant management</p><h1 className="mt-2 font-heading text-3xl text-slate-900 sm:text-[38px]">Rumah sakit</h1><p className="mt-2 text-sm text-slate-500">Kelola tenant dan status website rumah sakit.</p></div><div className="flex flex-wrap gap-2"><button onClick={() => setShowInviteAdmin(true)} disabled={!hospitals.some((hospital) => hospital.status === 'active')} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"><Mail className="size-4" /> Undang admin</button><button onClick={() => setShowCreate(true)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#123b46] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1b5360]"><Plus className="size-4" /> Tambah rumah sakit</button></div></div>
                 <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.025)]">
                   <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <div><h2 className="font-semibold text-slate-900">Semua tenant</h2><p className="mt-1 text-xs text-slate-500">{filteredHospitals.length} dari {hospitals.length} rumah sakit</p></div>
@@ -437,7 +437,8 @@ export function SuperadminDashboard() {
           </main>
         </div>
       </div>
-      {showCreate && <HospitalDialog onClose={() => setShowCreate(false)} onCreated={handleCreated} />}\n      {showInviteAdmin && <InviteAdminDialog hospitals={hospitals} onClose={() => setShowInviteAdmin(false)} />}
+      {showCreate && <HospitalDialog onClose={() => setShowCreate(false)} onCreated={handleCreated} />}
+      {showInviteAdmin && <InviteAdminDialog hospitals={hospitals} onClose={() => setShowInviteAdmin(false)} />}
     </div>
   )
 }
