@@ -3,29 +3,44 @@
 Project: Rumah-Sakit  
 Supabase project ref: `ewpdrkfecodnizdpyzlx`
 
-## Important: source-of-truth and migration recovery
+## Migration source and synchronization
 
-The live database contains the migration records listed below, but the original SQL source files for the first ten migrations were not present in the GitHub repository when this audit was performed. Supabase's migration history stores version/name metadata; it does not provide the original SQL text.
+The canonical SQL for the ten migrations recorded before the security-hardening migration was recovered directly from `supabase_migrations.schema_migrations.statements` in the live project. These files are committed using the exact remote version and name:
 
-Do not invent historical migration files from names or mark reconstructed SQL as the original migrations. The live database is currently the source of truth for the existing schema. Before a fresh environment can be provisioned reproducibly, create and validate a schema baseline from a schema-only export (including tables, constraints, indexes, RLS policies, functions, triggers, grants, storage buckets and storage policies), then test it on a disposable database. Never apply a baseline over this already-provisioned project.
-
-## Migration history observed
-
-| Version | Name | Source in this repository |
+| Version | Name | Repository source |
 |---|---|---|
-| 20261208103525 | hospital_profile_contact_theme | Original SQL unavailable |
-| 20261208103754 | staff_content | Original SQL unavailable |
-| 20261208104253 | infrastructure_content | Original SQL unavailable |
-| 20261208165243 | content_management | Original SQL unavailable |
-| 20261208235104 | audit_logs | Original SQL unavailable |
-| 20261208235209 | fix_audit_redaction_triggers | Original SQL unavailable |
-| 20261209043119 | navigation_seo_media | Original SQL unavailable |
-| 20261209044257 | invitations_subscriptions | Original SQL unavailable |
-| 20261209044815 | storage_hospital_assets | Original SQL unavailable |
-| 20261209045302 | index_doctor_credentials_hospital | Original SQL unavailable |
+| 20261208103525 | hospital_profile_contact_theme | `migrations/20261208103525_hospital_profile_contact_theme.sql` |
+| 20261208103754 | staff_content | `migrations/20261208103754_staff_content.sql` |
+| 20261208104253 | infrastructure_content | `migrations/20261208104253_infrastructure_content.sql` |
+| 20261208165243 | content_management | `migrations/20261208165243_content_management.sql` |
+| 20261208235104 | audit_logs | `migrations/20261208235104_audit_logs.sql` |
+| 20261208235209 | fix_audit_redaction_triggers | `migrations/20261208235209_fix_audit_redaction_triggers.sql` |
+| 20261209043119 | navigation_seo_media | `migrations/20261209043119_navigation_seo_media.sql` |
+| 20261209044257 | invitations_subscriptions | `migrations/20261209044257_invitations_subscriptions.sql` |
+| 20261209044815 | storage_hospital_assets | `migrations/20261209044815_storage_hospital_assets.sql` |
+| 20261209045302 | index_doctor_credentials_hospital | `migrations/20261209045302_index_doctor_credentials_hospital.sql` |
 | 20261209091926 | revoke_public_execution_rls_auto_enable | `migrations/20261209091926_revoke_public_execution_rls_auto_enable.sql` |
 
-The last migration is tracked here and was applied to the live project. It removes direct EXECUTE privileges on the RLS event-trigger function from application roles; the event trigger remains owned by the database owner.
+The uploaded local archive also contained the two foundational migrations `20261208090000_core_tables.sql` and `20261208091000_rls_core.sql`. The live database already contains the corresponding core tables, helper functions, grants and RLS policies, but these two versions were absent from the remote migration history. They are preserved in this repository and must be registered as already applied with `supabase migration repair`; **do not execute them against the existing live database**.
+
+## Repair the two missing history entries
+
+From the repository root, authenticate and link to the exact project, then inspect the migration list:
+
+```bash
+supabase login
+supabase link --project-ref ewpdrkfecodnizdpyzlx
+supabase migration list
+```
+
+After confirming the linked project ref is `ewpdrkfecodnizdpyzlx`, register only the two core migrations as applied. This changes migration history only; it does not execute their SQL:
+
+```bash
+supabase migration repair 20261208090000 20261208091000 --status applied
+supabase migration list
+```
+
+Expected result: all 13 local versions match the 13 remote versions. If the list does not match exactly, stop. Do not run `supabase db push`, `supabase db reset`, or any repair against other versions until the mismatch is investigated.
 
 ## Current schema inventory
 
