@@ -9,7 +9,7 @@ Perbarui file ini di akhir setiap fase atau fitur.
 | 1    | Project Foundation                 | Selesai  |
 | 2    | Database Foundation                | Berjalan |
 | 3    | Authentication                     | Uji browser |
-| 4    | Superadmin                         | Belum    |
+| 4    | Superadmin                         | Uji browser |
 | 5    | Hospital CMS                       | Belum    |
 | 6    | Public Website                     | Belum    |
 | 7    | Security & Testing                 | Belum    |
@@ -69,6 +69,17 @@ Perbarui file ini di akhir setiap fase atau fitur.
 - Password reset juga menunggu konfigurasi Redirect URLs Supabase Auth.
 
 Catatan keamanan: RLS tetap menjadi otoritas akses data. Proteksi route hanya UX, bukan pengganti kebijakan database.
+
+## Fase 4 — Superadmin
+
+- Dashboard Superadmin responsif terintegrasi pada route `/superadmin`.
+- Ringkasan jumlah tenant aktif/nonaktif dan jumlah keanggotaan.
+- Daftar tenant dengan pencarian dan filter status.
+- Pembuatan tenant baru (nama, slug, domain khusus opsional).
+- Aktivasi/nonaktivasi tenant.
+- PR #7 telah di-merge ke `main`; pengguna mengonfirmasi `pnpm lint`, `pnpm typecheck`, dan `pnpm build` lolos pada kode dashboard.
+- Menunggu uji browser: baca daftar tenant, buat tenant demo sintetis, cari/filter, nonaktifkan dan aktifkan kembali, serta cek tampilan mobile.
+- Pengelolaan admin rumah sakit, langganan, dan audit log belum termasuk fitur fase ini.
 
 ## Modul Lanjutan (spesifikasi 09 dan 10)
 
