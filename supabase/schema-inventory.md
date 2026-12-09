@@ -8,8 +8,11 @@ Captured from project ref `ewpdrkfecodnizdpyzlx` on 2026-12-09.
 - Policies including role `anon`: 25
 - Public functions observed: 22
 - Patient registration / EHR tables: none detected
+- Remote migration records: 13
+- Canonical migration files: 13
+- Migration history: synchronized; both foundational versions are now recorded as applied
 
-This is an inventory, not a restorable schema dump. It intentionally does not fabricate DDL or replace missing historical migration sources.
+This inventory is not a restorable schema dump. The eleven historical SQL migration bodies were recovered from the live Supabase migration history and are tracked with their exact remote versions. The two foundational core migrations came from the uploaded local archive. Their schema objects were already present in the live database, so the missing version records were registered with `supabase migration repair` rather than re-executing their SQL.
 
 ## Public functions observed
 

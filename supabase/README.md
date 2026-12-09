@@ -3,29 +3,33 @@
 Project: Rumah-Sakit  
 Supabase project ref: `ewpdrkfecodnizdpyzlx`
 
-## Important: source-of-truth and migration recovery
+## Migration source and synchronization
 
-The live database contains the migration records listed below, but the original SQL source files for the first ten migrations were not present in the GitHub repository when this audit was performed. Supabase's migration history stores version/name metadata; it does not provide the original SQL text.
+The repository tracks 13 canonical SQL migrations in `supabase/migrations/`.
 
-Do not invent historical migration files from names or mark reconstructed SQL as the original migrations. The live database is currently the source of truth for the existing schema. Before a fresh environment can be provisioned reproducibly, create and validate a schema baseline from a schema-only export (including tables, constraints, indexes, RLS policies, functions, triggers, grants, storage buckets and storage policies), then test it on a disposable database. Never apply a baseline over this already-provisioned project.
+The SQL for the eleven historical migrations (the ten module migrations plus the security-hardening migration) was recovered from `supabase_migrations.schema_migrations.statements` in the live project and committed with the exact remote version/name pairs.
 
-## Migration history observed
+The uploaded local archive supplied the two foundational migrations:
+- `20261208090000_core_tables.sql`
+- `20261208091000_rls_core.sql`
 
-| Version | Name | Source in this repository |
-|---|---|---|
-| 20261208103525 | hospital_profile_contact_theme | Original SQL unavailable |
-| 20261208103754 | staff_content | Original SQL unavailable |
-| 20261208104253 | infrastructure_content | Original SQL unavailable |
-| 20261208165243 | content_management | Original SQL unavailable |
-| 20261208235104 | audit_logs | Original SQL unavailable |
-| 20261208235209 | fix_audit_redaction_triggers | Original SQL unavailable |
-| 20261209043119 | navigation_seo_media | Original SQL unavailable |
-| 20261209044257 | invitations_subscriptions | Original SQL unavailable |
-| 20261209044815 | storage_hospital_assets | Original SQL unavailable |
-| 20261209045302 | index_doctor_credentials_hospital | Original SQL unavailable |
-| 20261209091926 | revoke_public_execution_rls_auto_enable | `migrations/20261209091926_revoke_public_execution_rls_auto_enable.sql` |
+The live schema already contained the objects from these two foundation migrations, but their version records were initially absent from remote history. They were registered as applied using `supabase migration repair`; their SQL was **not** re-executed against production.
 
-The last migration is tracked here and was applied to the live project. It removes direct EXECUTE privileges on the RLS event-trigger function from application roles; the event trigger remains owned by the database owner.
+## Current migration status
+
+Verified on 2026-12-09 against Supabase project ref `ewpdrkfecodnizdpyzlx`:
+- 13 migration versions are recorded in remote migration history.
+- The two foundation versions and all eleven historical/module/security versions are present.
+- The user also confirmed that the CLI local/remote migration list is fully synchronized.
+
+To recheck from the repository root:
+
+```bash
+supabase link --project-ref ewpdrkfecodnizdpyzlx
+supabase migration list --remote
+```
+
+Expected result: all 13 local versions match the 13 remote versions. If they do not match, stop and investigate. Do not run `supabase db push`, `supabase db reset`, or repair unrelated versions as a shortcut.
 
 ## Current schema inventory
 
