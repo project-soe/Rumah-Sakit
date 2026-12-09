@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   Activity,
-  ArrowDownRight,
-  ArrowUpRight,
   Building2,
-  Check,
   ChevronDown,
   CircleHelp,
   Globe2,
