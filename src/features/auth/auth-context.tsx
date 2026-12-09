@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import type { Session } from '@supabase/supabase-js'
 import { AuthContext, type HospitalMembership } from './auth-context-value'
 import { supabase } from '@/lib/supabase'
 
@@ -161,4 +162,3 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
-
