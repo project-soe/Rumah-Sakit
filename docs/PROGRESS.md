@@ -82,7 +82,20 @@ Catatan keamanan: RLS tetap menjadi otoritas akses data. Proteksi route hanya UX
 - Pengelolaan admin rumah sakit dan langganan platform dilanjutkan sebagai modul terpisah.
 - Pengelolaan admin rumah sakit, langganan, dan audit log belum termasuk fitur fase ini.
 
-## Fase 5 — Hospital Admin Workspace (berjalan)\n\n- Dashboard Hospital Admin pada route `/dashboard`, terpisah dari Superadmin.\n- Ringkasan pengguna, dokter, departemen, berita, identitas tenant, dan kuota paket.\n- Workspace switcher untuk akun yang menjadi admin di beberapa rumah sakit.\n- Daftar anggota tenant, pencarian, status, dan aktivasi/nonaktivasi staf. Peran Hospital Admin dilindungi dari perubahan oleh admin tenant.\n- Daftar undangan dan pencabutan undangan tertunda.\n- Semua query tenant menggunakan `hospital_id`; RLS dan helper database tetap menjadi batas keamanan.\n- Alur membuat/mengirim undangan dan aktivasi akun belum diaktifkan di UI sampai alur penerimaan undangan selesai diuji.\n- PR fitur ini menunggu lint, typecheck, build, dan uji browser oleh pengguna.\n\n## Modul Lanjutan (spesifikasi 09 dan 10)
+## Fase 5 — Hospital Admin Workspace (berjalan)
+
+- Dashboard Hospital Admin pada route `/dashboard`, terpisah dari Superadmin.
+- Ringkasan pengguna, dokter, departemen, berita, identitas tenant, dan kuota paket.
+- Workspace switcher untuk akun yang menjadi admin di beberapa rumah sakit.
+- Daftar anggota tenant, pencarian, status, dan aktivasi/nonaktivasi staf. Peran Hospital Admin dilindungi dari perubahan oleh admin tenant.
+- Daftar undangan dan pencabutan undangan tertunda.
+- Semua query tenant menggunakan `hospital_id`; RLS dan helper database tetap menjadi batas keamanan.
+- Superadmin dapat membuat undangan Hospital Admin melalui RPC database `create_invitation`; token mentah hanya ditampilkan satu kali sebagai tautan untuk disalin. Pengiriman email undangan otomatis belum dikonfigurasi.
+- Calon admin dapat membuat akun lewat `/accept-invitation`; Supabase email confirmation mengembalikan pengguna ke halaman tersebut, lalu RPC `accept_invitation` memverifikasi token, email terkonfirmasi, profil aktif, tenant aktif, dan sekali pakai sebelum membuat membership.
+- Uji end-to-end undangan masih menunggu konfigurasi redirect URL Auth dan pemeriksaan lokal/browser.
+- PR fitur ini menunggu lint, typecheck, build, dan uji browser oleh pengguna.
+
+## Modul Lanjutan (spesifikasi 09 dan 10)
 
 Dikerjakan setelah MVP (Fase 9 dan 10). Permission granular dirancang sejak Fase 3. Jangan memakai data pasien nyata sebelum keputusan hosting, keamanan, dan regulasi diverifikasi.
 
