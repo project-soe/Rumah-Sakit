@@ -73,7 +73,7 @@ export function LoginPage() {
               Akses berbasis akun dan kewenangan
             </div>
           </div>
-          <p className="relative text-xs text-white/40">© {new Date().getFullYear()} Rumah-Sakit Platform</p>
+          <p className="relative text-xs text-white/40">© 2026 Rumah-Sakit Platform</p>
         </section>
 
         <section className="flex items-center justify-center px-6 py-12 sm:px-10">
@@ -129,7 +129,6 @@ export function LoginPage() {
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="current-password"
                     required
-                    minLength={8}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder="Masukkan kata sandi"
