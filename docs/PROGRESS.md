@@ -8,7 +8,7 @@ Perbarui file ini di akhir setiap fase atau fitur.
 | ---- | ---------------------------------- | -------- |
 | 1    | Project Foundation                 | Selesai  |
 | 2    | Database Foundation                | Berjalan |
-| 3    | Authentication                     | Belum    |
+| 3    | Authentication                     | Berjalan |
 | 4    | Superadmin                         | Belum    |
 | 5    | Hospital CMS                       | Belum    |
 | 6    | Public Website                     | Belum    |
@@ -68,3 +68,17 @@ Perbarui file ini di akhir setiap fase atau fitur.
 
 Dikerjakan setelah MVP (Fase 9 dan 10). Permission granular dirancang sejak Fase 3. Jangan memakai
 data pasien nyata sebelum keputusan hosting, keamanan, dan regulasi diverifikasi.
+
+
+## Fase 3 — Authentication (implementasi awal, menunggu uji lokal)
+
+- Login email/kata sandi melalui Supabase Auth.
+- Session persistence dan pemantauan perubahan sesi melalui `onAuthStateChange`.
+- Password reset melalui email dan halaman pengaturan ulang kata sandi.
+- Profil aktif, role Superadmin, dan membership rumah sakit dimuat dari tabel database.
+- Proteksi route dashboard, superadmin, login, dan no-access.
+- Role tidak diambil dari user metadata atau nilai yang dikendalikan browser.
+- Belum diverifikasi dengan `pnpm typecheck`, `pnpm lint`, `pnpm build`, atau uji browser.
+- Belum diuji dengan akun Superadmin dan akun Hospital Admin nyata/sandbox.
+
+Catatan keamanan: RLS tetap menjadi otoritas akses data. Proteksi route hanya UX, bukan pengganti kebijakan database.
