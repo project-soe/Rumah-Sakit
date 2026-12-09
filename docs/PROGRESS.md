@@ -50,13 +50,19 @@ Perbarui file ini di akhir setiap fase atau fitur.
 
 - Lihat `docs/TROUBLESHOOTING.md`.
 
-## Langkah Berikutnya
+## Status Database / Migrasi (verifikasi 2026-12-09)
 
-Mulai Fase 2: ERD dan migration pertama (core schema, tenant membership, RLS).
+- Riwayat migrasi lokal dan remote telah sinkron: 13/13 versi.
+- Dua migrasi fondasi `20261208090000` dan `20261208091000` ditandai applied pada riwayat remote menggunakan `supabase migration repair`; SQL tidak dieksekusi ulang pada production.
+- Seluruh 13 file migrasi kanonis berada di `supabase/migrations/` dengan versi yang sama seperti remote.
+- Inventaris live: 34 tabel publik dan RLS aktif pada seluruh 34 tabel.
+- Belum ada tabel registrasi pasien maupun RME.
 
 ## Sisa Fase 2
 
-- Seed data demo dan tes isolasi sebagai file di tests/
+- Seed data demo yang aman (data sintetis).
+- Tes isolasi tenant yang dapat diulang sebagai file di `tests/`.
+- Uji restore dari schema-only export pada database disposable; jangan reset project production.
 
 ## Modul Lanjutan (spesifikasi 09 dan 10)
 
