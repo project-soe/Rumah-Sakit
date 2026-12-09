@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   Activity,
+  Check,
+  Copy,
+  Mail,
   Building2,
   ChevronDown,
   CircleHelp,
@@ -197,6 +200,69 @@ function HospitalDialog({
   )
 }
 
+function InviteAdminDialog({
+  hospitals,
+  onClose,
+}: {
+  hospitals: Hospital[]
+  onClose: () => void
+}) {
+  const [hospitalId, setHospitalId] = useState(hospitals.find((hospital) => hospital.status === 'active')?.id ?? '')
+  const [email, setEmail] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [inviteUrl, setInviteUrl] = useState('')
+  const [copied, setCopied] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    setBusy(true)
+    const { data, error: rpcError } = await supabase.rpc('create_invitation', {
+      p_hospital_id: hospitalId,
+      p_email: email.trim().toLowerCase(),
+      p_role: 'hospital_admin',
+      p_valid_days: 7,
+    })
+    setBusy(false)
+    if (rpcError || !data?.token) {
+      setError(rpcError?.message.includes('invitations_pending_email_key')
+        ? 'Undangan untuk email ini masih tertunda pada rumah sakit tersebut.'
+        : 'Undangan gagal dibuat. Pastikan tenant aktif dan sesi Superadmin masih berlaku.')
+      return
+    }
+    setInviteUrl(`${window.location.origin}/accept-invitation?token=${encodeURIComponent(data.token)}`)
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(inviteUrl)
+      setCopied(true)
+    } catch {
+      setError('Browser tidak mengizinkan penyalinan otomatis. Salin tautan yang tampil secara manual.')
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[2px]">
+      <section role="dialog" aria-modal="true" aria-labelledby="invite-admin-title" className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+        <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">Akses tenant</p><h2 id="invite-admin-title" className="mt-1 font-heading text-2xl text-slate-900">Undang Hospital Admin</h2><p className="mt-2 text-sm leading-6 text-slate-500">Buat undangan terbatas untuk satu rumah sakit. Tautan hanya dapat diterima oleh email yang ditentukan.</p></div><button type="button" onClick={onClose} aria-label="Tutup" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"><X className="size-5" /></button></div>
+        {!inviteUrl ? (
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <label className="block space-y-1.5"><span className="text-sm font-medium text-slate-700">Rumah sakit</span><select required value={hospitalId} onChange={(event) => setHospitalId(event.target.value)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-teal-700">{hospitals.filter((hospital) => hospital.status === 'active').map((hospital) => <option key={hospital.id} value={hospital.id}>{hospital.name} (/{hospital.slug})</option>)}</select></label>
+            <label className="block space-y-1.5"><span className="text-sm font-medium text-slate-700">Email calon admin</span><input required type="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="admin@rumahsakit.id" className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm outline-none focus:border-teal-700" /></label>
+            <div className="rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-500">Peran: <strong className="text-slate-700">Hospital Admin</strong>. Masa berlaku: 7 hari. Tautan undangan ditampilkan satu kali; salin dan kirim secara pribadi kepada penerima.</div>
+            {error && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2.5 text-sm text-rose-700">{error}</p>}
+            <div className="flex justify-end gap-2 border-t border-slate-100 pt-4"><button type="button" onClick={onClose} className="h-10 rounded-xl px-4 text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button><button disabled={busy || !hospitalId} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#123b46] px-4 text-sm font-semibold text-white disabled:opacity-60">{busy ? 'Membuat...' : <><Mail className="size-4" /> Buat undangan</>}</button></div>
+          </form>
+        ) : (
+          <div className="mt-6 space-y-4"><div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4"><p className="text-sm font-semibold text-emerald-800">Undangan berhasil dibuat</p><p className="mt-1 text-xs leading-5 text-emerald-700">Token asli hanya ditampilkan sekarang. Simpan tautan ini sebelum menutup dialog.</p></div><label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-500">Tautan undangan untuk {email}</span><textarea readOnly rows={3} value={inviteUrl} className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-700" /></label><button onClick={() => void copyLink()} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#123b46] text-sm font-semibold text-white">{copied ? <><Check className="size-4" /> Tautan tersalin</> : <><Copy className="size-4" /> Salin tautan undangan</>}</button><p className="text-xs leading-5 text-slate-400">Untuk simulasi, tautan dapat dibuka di browser/perangkat lain. Pengiriman email undangan otomatis belum dikonfigurasi; verifikasi email akun tetap dikirim oleh Supabase Auth.</p><div className="flex justify-end border-t border-slate-100 pt-4"><button onClick={onClose} className="h-10 rounded-xl px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100">Selesai</button></div></div>
+        )}
+      </section>
+    </div>
+  )
+}
+
 export function SuperadminDashboard() {
   const { fullName, session, signOut } = useAuth()
   const [hospitals, setHospitals] = useState<Hospital[]>([])
@@ -208,6 +274,7 @@ export function SuperadminDashboard() {
   const [statusFilter, setStatusFilter] = useState<'all' | HospitalStatus>('all')
   const [activeView, setActiveView] = useState<'overview' | 'hospitals'>('overview')
   const [showCreate, setShowCreate] = useState(false)
+  const [showInviteAdmin, setShowInviteAdmin] = useState(false)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -352,7 +419,7 @@ export function SuperadminDashboard() {
               </>
             ) : (
               <>
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[0.17em] text-teal-700">Tenant management</p><h1 className="mt-2 font-heading text-3xl text-slate-900 sm:text-[38px]">Rumah sakit</h1><p className="mt-2 text-sm text-slate-500">Kelola tenant dan status website rumah sakit.</p></div><button onClick={() => setShowCreate(true)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#123b46] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1b5360]"><Plus className="size-4" /> Tambah rumah sakit</button></div>
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[0.17em] text-teal-700">Tenant management</p><h1 className="mt-2 font-heading text-3xl text-slate-900 sm:text-[38px]">Rumah sakit</h1><p className="mt-2 text-sm text-slate-500">Kelola tenant dan status website rumah sakit.</p></div><div className="flex flex-wrap gap-2"><button onClick={() => setShowInviteAdmin(true)} disabled={!hospitals.some((hospital) => hospital.status === 'active')} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"><Mail className="size-4" /> Undang admin</button><button onClick={() => setShowCreate(true)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#123b46] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1b5360]"><Plus className="size-4" /> Tambah rumah sakit</button></div>
                 <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.025)]">
                   <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <div><h2 className="font-semibold text-slate-900">Semua tenant</h2><p className="mt-1 text-xs text-slate-500">{filteredHospitals.length} dari {hospitals.length} rumah sakit</p></div>
@@ -370,7 +437,7 @@ export function SuperadminDashboard() {
           </main>
         </div>
       </div>
-      {showCreate && <HospitalDialog onClose={() => setShowCreate(false)} onCreated={handleCreated} />}
+      {showCreate && <HospitalDialog onClose={() => setShowCreate(false)} onCreated={handleCreated} />}\n      {showInviteAdmin && <InviteAdminDialog hospitals={hospitals} onClose={() => setShowInviteAdmin(false)} />}
     </div>
   )
 }
