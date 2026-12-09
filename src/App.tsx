@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Building2, HeartPulse, LogOut, ShieldCheck, Users } from 'lucide-react'
-import { AuthProvider, useAuth } from '@/features/auth/auth-context'
+import { AuthProvider } from '@/features/auth/auth-context'
+import { useAuth } from '@/features/auth/use-auth'
 import { LoginPage, ResetPasswordPage } from '@/features/auth/login-page'
 import { navigate } from '@/app/router/navigation'
 
