@@ -8,9 +8,9 @@ Perbarui file ini di akhir setiap fase atau fitur.
 | ---- | ---------------------------------- | -------- |
 | 1    | Project Foundation                 | Selesai  |
 | 2    | Database Foundation                | Berjalan |
-| 3    | Authentication                     | Uji browser |
-| 4    | Superadmin                         | Uji browser |
-| 5    | Hospital CMS                       | Belum    |
+| 3    | Authentication                     | Selesai |
+| 4    | Superadmin                         | Selesai |
+| 5    | Hospital Admin & Hospital CMS      | Berjalan |
 | 6    | Public Website                     | Belum    |
 | 7    | Security & Testing                 | Belum    |
 | 8    | Deployment                         | Belum    |
@@ -78,10 +78,11 @@ Catatan keamanan: RLS tetap menjadi otoritas akses data. Proteksi route hanya UX
 - Pembuatan tenant baru (nama, slug, domain khusus opsional).
 - Aktivasi/nonaktivasi tenant.
 - PR #7 telah di-merge ke `main`; pengguna mengonfirmasi `pnpm lint`, `pnpm typecheck`, dan `pnpm build` lolos pada kode dashboard.
-- Menunggu uji browser: baca daftar tenant, buat tenant demo sintetis, cari/filter, nonaktifkan dan aktifkan kembali, serta cek tampilan mobile.
+- Pengguna mengonfirmasi seluruh fungsi dashboard normal saat diuji di browser.
+- Pengelolaan admin rumah sakit dan langganan platform dilanjutkan sebagai modul terpisah.
 - Pengelolaan admin rumah sakit, langganan, dan audit log belum termasuk fitur fase ini.
 
-## Modul Lanjutan (spesifikasi 09 dan 10)
+## Fase 5 — Hospital Admin Workspace (berjalan)\n\n- Dashboard Hospital Admin pada route `/dashboard`, terpisah dari Superadmin.\n- Ringkasan pengguna, dokter, departemen, berita, identitas tenant, dan kuota paket.\n- Workspace switcher untuk akun yang menjadi admin di beberapa rumah sakit.\n- Daftar anggota tenant, pencarian, status, dan aktivasi/nonaktivasi staf. Peran Hospital Admin dilindungi dari perubahan oleh admin tenant.\n- Daftar undangan dan pencabutan undangan tertunda.\n- Semua query tenant menggunakan `hospital_id`; RLS dan helper database tetap menjadi batas keamanan.\n- Alur membuat/mengirim undangan dan aktivasi akun belum diaktifkan di UI sampai alur penerimaan undangan selesai diuji.\n- PR fitur ini menunggu lint, typecheck, build, dan uji browser oleh pengguna.\n\n## Modul Lanjutan (spesifikasi 09 dan 10)
 
 Dikerjakan setelah MVP (Fase 9 dan 10). Permission granular dirancang sejak Fase 3. Jangan memakai data pasien nyata sebelum keputusan hosting, keamanan, dan regulasi diverifikasi.
 
