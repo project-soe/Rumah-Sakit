@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   Building2,
   CalendarDays,
-  CheckCircle2,
   ChevronDown,
   FileText,
   LayoutDashboard,
@@ -110,6 +109,7 @@ export function HospitalAdminDashboard() {
   const adminMemberships = memberships.filter((item) => item.role === 'hospital_admin')
   const [hospitalId, setHospitalId] = useState(adminMemberships[0]?.hospitalId ?? '')
   const [hospital, setHospital] = useState<Hospital | null>(null)
+  const [hospitalOptions, setHospitalOptions] = useState<Array<{ id: string; name: string }>>([])
   const [members, setMembers] = useState<Member[]>([])
   const [invitations, setInvitations] = useState<Invitation[]>([])
   const [usage, setUsage] = useState<Usage | null>(null)
@@ -121,6 +121,16 @@ export function HospitalAdminDashboard() {
   const [search, setSearch] = useState('')
   const [busyMember, setBusyMember] = useState<string | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  useEffect(() => {
+    const ids = adminMemberships.map((item) => item.hospitalId)
+    if (ids.length === 0) return
+    let active = true
+    void supabase.from('hospitals').select('id,name').in('id', ids).then(({ data }) => {
+      if (active) setHospitalOptions(data ?? [])
+    })
+    return () => { active = false }
+  }, [memberships])
 
   const loadData = useCallback(async () => {
     if (!hospitalId) {
@@ -282,7 +292,7 @@ export function HospitalAdminDashboard() {
               <label className="flex max-w-[48%] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
                 <Building2 className="size-4 shrink-0 text-slate-500" />
                 <select aria-label="Pilih rumah sakit" value={hospitalId} onChange={(event) => setHospitalId(event.target.value)} className="min-w-0 bg-transparent outline-none">
-                  {adminMemberships.map((item) => <option key={item.hospitalId} value={item.hospitalId}>Workspace {item.hospitalId.slice(0, 8)}</option>)}
+                  {hospitalOptions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
                 <ChevronDown className="size-4 shrink-0 text-slate-400" />
               </label>
