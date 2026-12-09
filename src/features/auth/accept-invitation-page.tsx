@@ -120,7 +120,7 @@ export function AcceptInvitationPage() {
           <label className="block"><span className="mb-1.5 block text-sm font-medium text-slate-700">Buat kata sandi</span><input required minLength={8} type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm outline-none focus:border-teal-700" placeholder="Minimal 8 karakter" /></label>
           <label className="block"><span className="mb-1.5 block text-sm font-medium text-slate-700">Ulangi kata sandi</span><input required minLength={8} type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm outline-none focus:border-teal-700" placeholder="Ulangi kata sandi" /></label>
           {stage === 'error' && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2.5 text-sm text-rose-700">{message}</p>}
-          <button disabled={stage === 'accepting'} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#123b46] text-sm font-semibold text-white hover:bg-[#1b5360] disabled:opacity-60">Daftar dan terima undangan <ArrowRight className="size-4" /></button>
+          <button className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#123b46] text-sm font-semibold text-white hover:bg-[#1b5360]">Daftar dan terima undangan <ArrowRight className="size-4" /></button>
         </form>
         <p className="mt-5 text-xs leading-5 text-slate-400">Jangan teruskan tautan ini kepada orang lain. Tautan hanya dapat digunakan untuk alamat email yang ditetapkan oleh administrator.</p>
       </section>
