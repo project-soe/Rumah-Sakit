@@ -106,7 +106,7 @@ function formatBytes(bytes: number) {
 
 export function HospitalAdminDashboard() {
   const { fullName, session, memberships, signOut } = useAuth()
-  const adminMemberships = memberships.filter((item) => item.role === 'hospital_admin')
+  const adminMemberships = useMemo(() => memberships.filter((item) => item.role === 'hospital_admin'), [memberships])
   const [hospitalId, setHospitalId] = useState(adminMemberships[0]?.hospitalId ?? '')
   const [hospital, setHospital] = useState<Hospital | null>(null)
   const [hospitalOptions, setHospitalOptions] = useState<Array<{ id: string; name: string }>>([])
@@ -130,7 +130,7 @@ export function HospitalAdminDashboard() {
       if (active) setHospitalOptions(data ?? [])
     })
     return () => { active = false }
-  }, [memberships])
+  }, [adminMemberships])
 
   const loadData = useCallback(async () => {
     if (!hospitalId) {
