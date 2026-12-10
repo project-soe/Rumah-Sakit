@@ -35,6 +35,11 @@ begin
     raise exception 'Invalid rate limit arguments';
   end if;
 
+  if pg_catalog.random() < 0.01 then
+    delete from public.registration_intake_rate_limits
+    where window_start < now() - interval '48 hours';
+  end if;
+
   v_window_start := to_timestamp(
     floor(extract(epoch from clock_timestamp()) / p_window_seconds) * p_window_seconds
   );
