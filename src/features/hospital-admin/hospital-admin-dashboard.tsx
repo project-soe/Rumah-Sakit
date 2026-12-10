@@ -25,6 +25,7 @@ import { useAuth } from '@/features/auth/use-auth'
 import { navigate } from '@/app/router/navigation'
 import { supabase } from '@/lib/supabase'
 import { HospitalProfileEditor } from '@/features/hospital-admin/hospital-profile-editor'
+import { HospitalSlugSettings } from '@/features/hospital-admin/hospital-slug-settings'
 import { HospitalContactEditor } from '@/features/hospital-admin/hospital-contact-editor'
 import { HospitalServicesFacilitiesManager } from '@/features/hospital-admin/hospital-services-facilities-manager'
 import { HospitalDoctorsDepartmentsManager } from '@/features/hospital-admin/hospital-doctors-departments-manager'
@@ -65,7 +66,7 @@ type Usage = {
   storage_bytes: { used: number; limit: number | null }
 }
 
-type View = 'overview' | 'members' | 'invitations' | 'profile' | 'contacts' | 'services' | 'doctors' | 'doctor-operations' | 'media' | 'news-gallery' | 'site-customization'
+type View = 'overview' | 'members' | 'invitations' | 'profile' | 'slug' | 'contacts' | 'services' | 'doctors' | 'doctor-operations' | 'media' | 'news-gallery' | 'site-customization'
 
 const dateFormatter = new Intl.DateTimeFormat('id-ID', {
   day: '2-digit',
@@ -277,6 +278,7 @@ export function HospitalAdminDashboard() {
             <p className="mb-3 mt-8 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Konten website</p>
             <div className="space-y-1">
               <button onClick={() => { setView("profile"); setMobileMenuOpen(false) }} aria-current={view === "profile" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><Building2 className="size-[17px]" /> Profil rumah sakit</button>
+              <button onClick={() => { setView("slug"); setMobileMenuOpen(false) }} aria-current={view === "slug" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><Building2 className="size-[17px]" /> URL website & slug</button>
               <button onClick={() => { setView("contacts"); setMobileMenuOpen(false) }} aria-current={view === "contacts" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><FileText className="size-[17px]" /> Kontak & lokasi</button>
               <button onClick={() => { setView("services"); setMobileMenuOpen(false) }} aria-current={view === "services" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><Activity className="size-[17px]" /> Layanan & fasilitas</button>
               <button onClick={() => { setView("doctors"); setMobileMenuOpen(false) }} aria-current={view === "doctors" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><UserRound className="size-[17px]" /> Dokter & departemen</button>
@@ -353,6 +355,7 @@ export function HospitalAdminDashboard() {
               </>
             )}
             {view === 'profile' && <HospitalProfileEditor hospitalId={hospitalId} hospitalName={hospital?.name ?? ''} />}
+            {view === 'slug' && hospital && <HospitalSlugSettings key={hospitalId} hospitalId={hospitalId} hospitalName={hospital.name} currentSlug={hospital.slug} onSaved={(slug) => setHospital((current) => current ? { ...current, slug } : current)} />}
             {view === 'contacts' && <HospitalContactEditor hospitalId={hospitalId} />}
             {view === 'services' && <HospitalServicesFacilitiesManager hospitalId={hospitalId} />}
             {view === 'doctors' && <HospitalDoctorsDepartmentsManager hospitalId={hospitalId} />}
