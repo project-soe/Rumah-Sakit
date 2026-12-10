@@ -10,9 +10,9 @@ Perbarui file ini di akhir setiap fase atau fitur.
 | 2    | Database Foundation                | Berjalan |
 | 3    | Authentication                     | Selesai |
 | 4    | Superadmin                         | Selesai |
-| 5    | Hospital Admin & Hospital CMS      | Berjalan |
-| 6    | Public Website                     | Berjalan |
-| 7    | Security & Testing                 | Belum    |
+| 5    | Hospital Admin & Hospital CMS      | Selesai  |
+| 6    | Public Website                     | Selesai  |
+| 7    | Security & Testing                 | Berjalan |
 | 8    | Deployment                         | Belum    |
 | 9    | Registrasi Online (spesifikasi 09) | Belum    |
 | 10   | Pasien dan RME (spesifikasi 10)    | Belum    |
@@ -114,3 +114,24 @@ Dikerjakan setelah MVP (Fase 9 dan 10). Permission granular dirancang sejak Fase
 - Metadata title, description, robots, canonical, dan OG image diatur di browser berdasarkan konfigurasi SEO tenant.
 - SSR/prerender, metadata SEO server-rendered, robots.txt, sitemap.xml, domain khusus, serta halaman detail dokter/layanan masih menjadi pekerjaan lanjutan.
 - PR #16 menunggu lint, typecheck, build, dan uji browser.
+
+
+## Fase 6 — Public Website (selesai)
+
+- PR #15 CMS konfigurasi website telah di-merge: tema, homepage sections, navigasi, dan SEO per tenant.
+- PR #16 website publik platform di `/` dan website tenant di `/:hospitalSlug` telah di-merge setelah seluruh tes terminal dan browser dikonfirmasi pengguna.
+- Halaman publik awal: beranda, profil, layanan, dokter, berita/detail berita, galeri/detail album, dan kontak.
+- Data publik dibaca menggunakan publishable key; RLS dan status publik database tetap menjadi batas akses.
+- Metadata SEO title, description, robots, canonical, dan OG image diatur pada SPA.
+- SSR/prerender, metadata SEO server-rendered, robots.txt, sitemap.xml, domain khusus, dan detail dokter/layanan masih merupakan peningkatan lanjutan.
+
+## Fase 7 — Security & Testing (berjalan)
+
+- Audit Supabase Security Advisor dilakukan pada 2026-12-10.
+- Verifikasi katalog live: seluruh 34 tabel public mengaktifkan RLS; tidak ada tabel public tanpa RLS.
+- SECURITY DEFINER functions yang ditemukan mengunci search_path; akses anon ke helper aktif-tenant yang hanya mengembalikan boolean adalah penggunaan yang disengaja untuk RLS publik.
+- Hak SELECT anon pada tabel sensitif (audit_logs, doctor_credentials, hospital_members, hospital_room_operations, invitations, tenant_subscriptions, user_roles) tidak diberikan.
+- `platform_settings` sengaja dapat dibaca publik hanya melalui policy `is_public`.
+- PR #17 menambahkan read-only SQL security baseline dan GitHub Actions CI untuk lint, typecheck, dan build.
+- Security Advisor memperingatkan leaked password protection belum aktif; aktifkan di Supabase Auth password/security settings sebelum produksi.
+- Uji RLS lintas-tenant per role dan pengujian pemulihan backup masih harus dilengkapi.
