@@ -1,11 +1,12 @@
 -- Enable tenant admins to read their own theme and update website presentation settings.
 -- RLS continues to enforce hospital membership/admin authorization.
 drop policy if exists hospital_themes_select_member on public.hospital_themes;
-create policy hospital_themes_select_member
+drop policy if exists hospital_themes_select_admin on public.hospital_themes;
+create policy hospital_themes_select_admin
 on public.hospital_themes
 for select
 to authenticated
-using (is_hospital_member(hospital_id));
+using (is_hospital_admin(hospital_id));
 
 grant update (
   primary_color, secondary_color, accent_color, font_heading, font_body,
