@@ -56,7 +56,7 @@ export function AcceptInvitationPage() {
       password,
       options: {
         data: { full_name: fullName.trim() },
-        emailRedirectTo: `${window.location.origin}/accept-invitation?token=${encodeURIComponent(token)}`,
+        emailRedirectTo: `https://rumah-sakit.hafshah06062020.workers.dev/accept-invitation?token=${encodeURIComponent(token)}`,
       },
     })
     if (error) {
