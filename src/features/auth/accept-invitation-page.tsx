@@ -61,10 +61,15 @@ export function AcceptInvitationPage() {
       },
     })
     if (error) {
+      const authError = `${error.code ?? ''} ${error.message}`.toLowerCase()
       setStage('error')
-      setMessage(error.message.toLowerCase().includes('already registered')
-        ? 'Email ini sudah memiliki akun. Silakan masuk menggunakan akun tersebut, lalu buka kembali tautan undangan.'
-        : 'Pendaftaran belum berhasil. Periksa email dan kata sandi, lalu coba lagi.')
+      if (error.status === 429 || authError.includes('over_email_send_rate_limit') || authError.includes('email rate limit')) {
+        setMessage('Supabase sedang membatasi pengiriman email konfirmasi karena terlalu banyak permintaan. Jangan tekan tombol daftar berulang kali. Tunggu sampai batas pengiriman pulih, lalu coba sekali lagi. Undangan Anda tetap tersimpan selama belum kedaluwarsa.')
+      } else if (authError.includes('already registered') || authError.includes('already been registered') || authError.includes('user already exists')) {
+        setMessage('Akun dengan email ini sudah pernah dibuat. Jangan daftar ulang. Masuk menggunakan email dan kata sandi yang sudah dibuat, lalu buka kembali tautan undangan untuk mengaktifkan keanggotaan.')
+      } else {
+        setMessage('Pendaftaran belum berhasil. Periksa kembali email dan kata sandi. Jika masalah berlanjut, hubungi administrator agar undangan dapat diperiksa tanpa membuat akun baru.')
+      }
       return
     }
     if (data.session) {
