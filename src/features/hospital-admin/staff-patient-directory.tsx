@@ -29,11 +29,16 @@ export function StaffPatientDirectory({ hospitalId, permissions }: { hospitalId:
     let active = true
     const term = search.trim()
     if (!canRead || !hospitalId || term.length < 2) {
-      setPatients([])
-      setLoading(false)
-      setSearched(false)
-      setError('')
-      return () => { active = false }
+      const resetTimer = window.setTimeout(() => {
+        setPatients([])
+        setLoading(false)
+        setSearched(false)
+        setError('')
+      }, 0)
+      return () => {
+        active = false
+        window.clearTimeout(resetTimer)
+      }
     }
 
     const timer = window.setTimeout(() => {
