@@ -20,7 +20,7 @@ type SiteData = { hospital: Hospital; profile: Profile | null; contact: Contact 
 const fallbackTheme: Theme = { primary_color: '#0B63CE', secondary_color: '#0B1F3A', accent_color: '#06B6D4', font_heading: 'Noto Sans', font_body: 'Noto Sans', border_radius: 'lg', layout: 'default', color_mode: 'light' }
 const pageLinks = [{ label: 'Beranda', path: '' }, { label: 'Profil', path: '/profil' }, { label: 'Layanan', path: '/layanan' }, { label: 'Dokter', path: '/dokter' }, { label: 'Berita', path: '/berita' }, { label: 'Galeri', path: '/galeri' }, { label: 'Kontak', path: '/kontak' }]
 const dateLabel = (value: string | null) => value ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value)) : ''
-const radiusClass = (value: string) => ({ none: 'rounded-none', sm: 'rounded-md', md: 'rounded-lg', lg: 'rounded-2xl', xl: 'rounded-3xl' }[value] ?? 'rounded-2xl')
+const radiusClass = (value: string) => (({ none: 'rounded-none', sm: 'rounded-md', md: 'rounded-lg', lg: 'rounded-2xl', xl: 'rounded-3xl' }) as Record<string, string>)[value] ?? 'rounded-2xl'
 
 function publicImage(path: string | null | undefined) {
   if (!path || path.startsWith('http://') || path.startsWith('https://') || path.startsWith('//') || path.includes('..')) return path && /^https:\/\//.test(path) ? path : ''
