@@ -132,8 +132,8 @@ export function HospitalSiteCustomization({ hospitalId }: { hospitalId: string }
     if (canonical && !/^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?(\/[A-Za-z0-9._~/-]*)?$/.test(canonical)) { setNotice({ type: 'error', text: 'Canonical URL harus HTTPS dan tidak boleh mengandung query atau fragment.' }); return }
     if (seo.og_image_path && !seo.og_image_path.startsWith(hospitalId + '/')) { setNotice({ type: 'error', text: 'OG image harus berasal dari Media Library rumah sakit ini.' }); return }
     setSaving(true)
-    const payload = { hospital_id: hospitalId, meta_title: seo.meta_title.trim() || null, meta_description: seo.meta_description.trim() || null, og_image_path: seo.og_image_path || null, canonical_base_url: canonical || null, robots_index: seo.robots_index, robots_follow: seo.robots_follow, sitemap_enabled: seo.sitemap_enabled, updated_at: new Date().toISOString() }
-    const result = seo.id ? await supabase.from('hospital_seo').update(payload).eq('hospital_id', hospitalId) : await supabase.from('hospital_seo').insert(payload)\n    const { error } = result
+    const payload = { meta_title: seo.meta_title.trim() || null, meta_description: seo.meta_description.trim() || null, og_image_path: seo.og_image_path || null, canonical_base_url: canonical || null, robots_index: seo.robots_index, robots_follow: seo.robots_follow, sitemap_enabled: seo.sitemap_enabled, updated_at: new Date().toISOString() }
+    const result = seo.id ? await supabase.from('hospital_seo').update(payload).eq('hospital_id', hospitalId) : await supabase.from('hospital_seo').insert({ ...payload, hospital_id: hospitalId })\n    const { error } = result
     setSaving(false)
     if (error) setNotice({ type: 'error', text: 'Pengaturan SEO gagal disimpan.' })
     else { setNotice({ type: 'success', text: 'Pengaturan SEO berhasil disimpan.' }); await load() }
