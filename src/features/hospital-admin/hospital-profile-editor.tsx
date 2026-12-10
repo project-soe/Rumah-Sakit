@@ -46,6 +46,8 @@ const fields: Array<{ name: keyof ProfileForm; label: string; hint: string; mult
 
 export function HospitalProfileEditor({ hospitalId, hospitalName }: { hospitalId: string; hospitalName: string }) {
   const [form, setForm] = useState<ProfileForm>({ ...emptyProfile, display_name: hospitalName })
+  const [savedForm, setSavedForm] = useState<ProfileForm | null>(null)
+  const isDirty = savedForm === null || JSON.stringify(form) !== JSON.stringify(savedForm)
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
@@ -64,7 +66,7 @@ export function HospitalProfileEditor({ hospitalId, hospitalName }: { hospitalId
       if (error) {
         setNotice({ kind: 'error', text: 'Profil gagal dimuat. Periksa koneksi dan izin akses database.' })
       } else if (data) {
-        setForm({
+        const loadedForm: ProfileForm = {
           display_name: data.display_name ?? hospitalName,
           tagline: data.tagline ?? '',
           description: data.description ?? '',
@@ -76,9 +78,13 @@ export function HospitalProfileEditor({ hospitalId, hospitalName }: { hospitalId
           director_name: data.director_name ?? '',
           website_url: data.website_url ?? '',
           established_year: data.established_year ? String(data.established_year) : '',
-        })
+        }
+        setForm(loadedForm)
+        setSavedForm(loadedForm)
       } else {
-        setForm({ ...emptyProfile, display_name: hospitalName })
+        const loadedForm = { ...emptyProfile, display_name: hospitalName }
+        setForm(loadedForm)
+        setSavedForm(loadedForm)
       }
       setLoading(false)
     }
@@ -122,6 +128,7 @@ export function HospitalProfileEditor({ hospitalId, hospitalName }: { hospitalId
       setNotice({ kind: 'error', text: 'Profil gagal disimpan. Pastikan URL valid dan akun memiliki izin mengelola profil.' })
       return
     }
+    setSavedForm(form)
     setNotice({ kind: 'success', text: 'Profil rumah sakit berhasil disimpan.' })
   }
 
@@ -152,7 +159,7 @@ export function HospitalProfileEditor({ hospitalId, hospitalName }: { hospitalId
         </div>
         {notice && <div role={notice.kind === 'error' ? 'alert' : 'status'} className={`mt-6 flex items-center gap-2 rounded-xl border px-4 py-3 text-sm ${notice.kind === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-700'}`}>{notice.kind === 'success' && <CheckCircle2 className="size-4" />}{notice.text}</div>}
         <div className="mt-7 flex flex-col-reverse justify-end gap-3 border-t border-slate-100 pt-5 sm:flex-row">
-          <button type="submit" disabled={saving || !hospitalId} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#123b46] px-5 text-sm font-semibold text-white transition hover:bg-[#0c3039] disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="submit" disabled={saving || !hospitalId || !isDirty} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#123b46] px-5 text-sm font-semibold text-white transition hover:bg-[#0c3039] disabled:cursor-not-allowed disabled:opacity-50">
             {saving ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
             {saving ? 'Menyimpan...' : 'Simpan profil'}
           </button>
