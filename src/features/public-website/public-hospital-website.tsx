@@ -55,7 +55,8 @@ export function PublicHospitalWebsite({ path }: { path: string }) {
     void Promise.resolve().then(async () => {
       if (!slug) { if (active) setLoading(false); return }
       setLoading(true)
-      const { data: hospital, error: hospitalError } = await supabase.from('hospitals').select('id,name,slug,status').eq('slug', slug).eq('status', 'active').is('deleted_at', null).maybeSingle()
+      setError('')
+      const { data: hospital, error: hospitalError } = await supabase.from('hospitals').select('id,name,slug,status').eq('slug', slug).eq('status', 'active').maybeSingle()
       if (hospitalError || !hospital) { if (active) { setError('Website rumah sakit tidak ditemukan atau sedang tidak tersedia.'); setLoading(false) } return }
       const id = hospital.id
       const [profile, contact, theme, sections, services, doctors, news, albums, gallery, facilities, menus, seoResult] = await Promise.all([
