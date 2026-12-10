@@ -13,6 +13,7 @@ export function AcceptInvitationPage() {
   const [confirmation, setConfirmation] = useState('')
   const [stage, setStage] = useState<Stage>('form')
   const [message, setMessage] = useState('')
+  const [resending, setResending] = useState(false)
   const attempted = useRef(false)
   const token = new URLSearchParams(window.location.search).get('token')?.trim() ?? ''
 
@@ -104,7 +105,22 @@ export function AcceptInvitationPage() {
   }
 
   if (stage === 'waiting') {
-    return <Notice title="Periksa email Anda" message={message} />
+    async function resendConfirmation() {
+      if (resending || !email.trim()) return
+      setResending(true)
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim().toLowerCase(),
+        options: {
+          emailRedirectTo: `https://rumah-sakit.hafshah06062020.workers.dev/accept-invitation?token=${encodeURIComponent(token)}`,
+        },
+      })
+      setResending(false)
+      setMessage(error
+        ? 'Email konfirmasi belum dapat dikirim ulang. Pastikan alamat email benar dan coba beberapa saat lagi.'
+        : 'Email konfirmasi baru sudah diminta. Gunakan email terbaru dan abaikan tautan konfirmasi yang lama.')
+    }
+    return <main className="flex min-h-screen items-center justify-center bg-[#f5f7f8] px-5"><section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm"><ShieldCheck className="mx-auto size-10 text-teal-700" /><h1 className="mt-5 font-heading text-2xl text-slate-900">Periksa email Anda</h1><p className="mt-3 text-sm leading-6 text-slate-500">{message}</p><button type="button" disabled={resending} onClick={() => void resendConfirmation()} className="mt-6 h-11 rounded-xl bg-[#123b46] px-5 text-sm font-semibold text-white disabled:opacity-50">{resending ? 'Mengirim ulang...' : 'Kirim ulang email konfirmasi'}</button></section></main>
   }
 
   return (
