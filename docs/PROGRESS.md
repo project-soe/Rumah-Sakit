@@ -11,7 +11,7 @@ Perbarui file ini di akhir setiap fase atau fitur.
 | 3    | Authentication                     | Selesai |
 | 4    | Superadmin                         | Selesai |
 | 5    | Hospital Admin & Hospital CMS      | Berjalan |
-| 6    | Public Website                     | Belum    |
+| 6    | Public Website                     | Berjalan |
 | 7    | Security & Testing                 | Belum    |
 | 8    | Deployment                         | Belum    |
 | 9    | Registrasi Online (spesifikasi 09) | Belum    |
@@ -102,3 +102,15 @@ Dikerjakan setelah MVP (Fase 9 dan 10). Permission granular dirancang sejak Fase
 ## Bug / Catatan Diketahui
 
 - Lihat `docs/TROUBLESHOOTING.md`.
+
+
+## Fase 6 — Public Website (berjalan)
+
+- PR #15 CMS konfigurasi website telah di-merge: tema, homepage sections, navigasi, dan SEO per tenant.
+- PR #16 menambahkan halaman publik platform di `/` dan website tenant di `/:hospitalSlug`.
+- Halaman publik awal: beranda, profil, layanan, dokter, berita/detail berita, galeri/detail album, dan kontak.
+- Data publik dibaca menggunakan publishable key; kebijakan RLS dan status publik di database tetap menjadi batas akses.
+- Gambar publik memakai bucket `hospital-assets`; tidak ada data pasien/klinis yang dimuat.
+- Metadata title, description, robots, canonical, dan OG image diatur di browser berdasarkan konfigurasi SEO tenant.
+- SSR/prerender, metadata SEO server-rendered, robots.txt, sitemap.xml, domain khusus, serta halaman detail dokter/layanan masih menjadi pekerjaan lanjutan.
+- PR #16 menunggu lint, typecheck, build, dan uji browser.

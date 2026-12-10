@@ -7,6 +7,7 @@ import { navigate } from '@/app/router/navigation'
 import { SuperadminDashboard } from '@/features/superadmin/superadmin-dashboard'
 import { HospitalAdminDashboard } from '@/features/hospital-admin/hospital-admin-dashboard'
 import { AcceptInvitationPage } from '@/features/auth/accept-invitation-page'
+import { PublicSiteEntry } from '@/features/public-website/public-hospital-website'
 
 function LoadingScreen() {
   return (
@@ -38,6 +39,8 @@ function NoAccessPage() {
   )
 }
 
+const authPaths = ['/login', '/dashboard', '/superadmin', '/no-access', '/reset-password', '/accept-invitation']
+
 function AppRoutes() {
   const { session, loading, accessLoading, isSuperadmin, memberships } = useAuth()
   const [path, setPath] = useState(window.location.pathname)
@@ -49,6 +52,7 @@ function AppRoutes() {
   }, [])
 
   useEffect(() => {
+    if (path === '/' || !authPaths.includes(path)) return
     if (path === '/accept-invitation') return
     if (loading || accessLoading) return
     const hasAccess = isSuperadmin || memberships.some((membership) => membership.role === 'hospital_admin')
@@ -64,6 +68,7 @@ function AppRoutes() {
   if (loading || (session && accessLoading)) return <LoadingScreen />
   if (path === '/accept-invitation') return <AcceptInvitationPage />
   if (path === '/reset-password' && session) return <ResetPasswordPage />
+  if (path === '/' || !authPaths.includes(path)) return <PublicSiteEntry path={path} />
   if (!session) return <LoginPage />
   if (path === '/no-access') return <NoAccessPage />
   return path === '/superadmin' ? <SuperadminDashboard /> : <HospitalAdminDashboard />
