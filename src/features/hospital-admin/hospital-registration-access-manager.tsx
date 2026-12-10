@@ -79,7 +79,8 @@ export function HospitalRegistrationAccessManager({ hospitalId }: { hospitalId: 
   }, [hospitalId])
 
   useEffect(() => {
-    void loadData()
+    const timer = window.setTimeout(() => void loadData(), 0)
+    return () => window.clearTimeout(timer)
   }, [loadData])
 
   function hasPermission(userId: string, code: PermissionCode) {
