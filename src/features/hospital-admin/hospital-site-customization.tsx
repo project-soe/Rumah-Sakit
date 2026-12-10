@@ -64,7 +64,7 @@ export function HospitalSiteCustomization({ hospitalId }: { hospitalId: string }
     event.preventDefault()
     setSaving(true)
     const values = { ...defaults, ...(theme ?? {}) }
-    const { error } = await supabase.from('hospital_themes').upsert({ primary_color: values.primary_color, secondary_color: values.secondary_color, accent_color: values.accent_color, font_heading: values.font_heading, font_body: values.font_body, border_radius: values.border_radius, layout: values.layout, color_mode: values.color_mode, hospital_id: hospitalId, updated_at: new Date().toISOString() }, { onConflict: 'hospital_id' })
+    const themePayload = { primary_color: values.primary_color, secondary_color: values.secondary_color, accent_color: values.accent_color, font_heading: values.font_heading, font_body: values.font_body, border_radius: values.border_radius, layout: values.layout, color_mode: values.color_mode, updated_at: new Date().toISOString() }\n    const result = theme ? await supabase.from('hospital_themes').update(themePayload).eq('hospital_id', hospitalId) : await supabase.from('hospital_themes').insert({ ...themePayload, hospital_id: hospitalId })\n    const { error } = result
     setSaving(false)
     if (error) setNotice({ type: 'error', text: 'Tema gagal disimpan. Pastikan warna dan opsi sesuai format.' })
     else { setNotice({ type: 'success', text: 'Tema website berhasil disimpan.' }); await load() }
@@ -78,8 +78,8 @@ export function HospitalSiteCustomization({ hospitalId }: { hospitalId: string }
     const order = Number(sectionForm.sort_order)
     if (!Number.isInteger(order) || order < 0 || JSON.stringify(content).length > 20000) { setNotice({ type: 'error', text: 'Urutan harus bilangan bulat positif dan JSON maksimal 20 KB.' }); return }
     setSaving(true)
-    const payload = { hospital_id: hospitalId, section_type: sectionForm.section_type, title: sectionForm.title.trim() || null, subtitle: sectionForm.subtitle.trim() || null, content, is_active: sectionForm.is_active, status: sectionForm.status, sort_order: order, updated_at: new Date().toISOString() }
-    const result = sectionForm.id ? await supabase.from('homepage_sections').update(payload).eq('id', sectionForm.id).eq('hospital_id', hospitalId) : await supabase.from('homepage_sections').insert(payload)
+    const payload = { section_type: sectionForm.section_type, title: sectionForm.title.trim() || null, subtitle: sectionForm.subtitle.trim() || null, content, is_active: sectionForm.is_active, status: sectionForm.status, sort_order: order, updated_at: new Date().toISOString() }
+    const result = sectionForm.id ? await supabase.from('homepage_sections').update(payload).eq('id', sectionForm.id).eq('hospital_id', hospitalId) : await supabase.from('homepage_sections').insert({ ...payload, hospital_id: hospitalId })
     setSaving(false)
     if (result.error) setNotice({ type: 'error', text: 'Bagian homepage gagal disimpan.' })
     else { setNotice({ type: 'success', text: 'Bagian homepage tersimpan.' }); setSectionForm({ id: '', section_type: 'hero', title: '', subtitle: '', content: '{}', is_active: true, status: 'draft', sort_order: String(sections.length * 10) }); await load() }
@@ -98,7 +98,7 @@ export function HospitalSiteCustomization({ hospitalId }: { hospitalId: string }
       { hospital_id: hospitalId, location: 'header', name: 'Menu Utama', is_active: true },
       { hospital_id: hospitalId, location: 'footer', name: 'Menu Footer', is_active: true },
     ]
-    const { error } = await supabase.from('navigation_menus').upsert(rows, { onConflict: 'hospital_id,location' })
+    const missing = rows.filter((row) => !menus.some((menu) => menu.location === row.location))\n    const { error } = missing.length ? await supabase.from('navigation_menus').insert(missing) : { error: null }
     setSaving(false)
     if (error) setNotice({ type: 'error', text: 'Menu navigasi gagal disiapkan.' })
     else { setNotice({ type: 'success', text: 'Menu header dan footer tersedia.' }); await load() }
@@ -112,8 +112,8 @@ export function HospitalSiteCustomization({ hospitalId }: { hospitalId: string }
     const validUrl = navForm.link_type === 'internal' ? /^\/[A-Za-z0-9/_#?=&.-]*$/.test(navForm.url) && !navForm.url.startsWith('//') : /^https:\/\/[^\s<>"]+$/.test(navForm.url)
     if (navForm.label.trim().length < 1 || navForm.label.trim().length > 100 || !validUrl || navForm.url.length > 500 || !Number.isInteger(order) || order < 0) { setNotice({ type: 'error', text: 'Label, URL, atau urutan tidak valid. Link eksternal wajib HTTPS.' }); return }
     setSaving(true)
-    const payload = { hospital_id: hospitalId, menu_id: menu.id, label: navForm.label.trim(), link_type: navForm.link_type, url: navForm.url, open_in_new_tab: navForm.open_in_new_tab, is_active: navForm.is_active, sort_order: order, updated_at: new Date().toISOString() }
-    const result = navForm.id ? await supabase.from('navigation_items').update(payload).eq('id', navForm.id).eq('hospital_id', hospitalId) : await supabase.from('navigation_items').insert(payload)
+    const payload = { label: navForm.label.trim(), link_type: navForm.link_type, url: navForm.url, open_in_new_tab: navForm.open_in_new_tab, is_active: navForm.is_active, sort_order: order, updated_at: new Date().toISOString() }
+    const result = navForm.id ? await supabase.from('navigation_items').update(payload).eq('id', navForm.id).eq('hospital_id', hospitalId) : await supabase.from('navigation_items').insert({ ...payload, hospital_id: hospitalId, menu_id: menu.id })
     setSaving(false)
     if (result.error) setNotice({ type: 'error', text: 'Link navigasi gagal disimpan.' })
     else { setNotice({ type: 'success', text: 'Link navigasi tersimpan.' }); setNavForm({ id: '', label: '', link_type: 'internal', url: '/', open_in_new_tab: false, is_active: true, sort_order: String(items.length * 10) }); await loadItems() }
@@ -133,7 +133,7 @@ export function HospitalSiteCustomization({ hospitalId }: { hospitalId: string }
     if (seo.og_image_path && !seo.og_image_path.startsWith(hospitalId + '/')) { setNotice({ type: 'error', text: 'OG image harus berasal dari Media Library rumah sakit ini.' }); return }
     setSaving(true)
     const payload = { hospital_id: hospitalId, meta_title: seo.meta_title.trim() || null, meta_description: seo.meta_description.trim() || null, og_image_path: seo.og_image_path || null, canonical_base_url: canonical || null, robots_index: seo.robots_index, robots_follow: seo.robots_follow, sitemap_enabled: seo.sitemap_enabled, updated_at: new Date().toISOString() }
-    const { error } = await supabase.from('hospital_seo').upsert(payload, { onConflict: 'hospital_id' })
+    const result = seo.id ? await supabase.from('hospital_seo').update(payload).eq('hospital_id', hospitalId) : await supabase.from('hospital_seo').insert(payload)\n    const { error } = result
     setSaving(false)
     if (error) setNotice({ type: 'error', text: 'Pengaturan SEO gagal disimpan.' })
     else { setNotice({ type: 'success', text: 'Pengaturan SEO berhasil disimpan.' }); await load() }
