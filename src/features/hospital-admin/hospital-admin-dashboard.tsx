@@ -260,7 +260,7 @@ export function HospitalAdminDashboard() {
   return (
     <div className="min-h-screen bg-[#f5f7f8] text-slate-800">
       <div className="min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-        <aside className={`fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col border-r border-slate-200 bg-white transition-transform lg:static lg:translate-x-0 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <aside className={`fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col overflow-y-auto border-r border-slate-200 bg-white transition-transform lg:static lg:translate-x-0 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
           <div className="flex h-[76px] items-center gap-3 border-b border-slate-100 px-6">
             <span className="flex size-10 items-center justify-center rounded-xl bg-[#123b46] text-white"><Activity className="size-5" /></span>
             <div><p className="font-semibold tracking-tight text-slate-900">Rumah Sakit</p><p className="text-[11px] font-medium uppercase tracking-[0.13em] text-teal-700">Hospital workspace</p></div>
@@ -270,7 +270,7 @@ export function HospitalAdminDashboard() {
             <p className="px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Workspace</p>
             <nav className="mt-3 space-y-1">
               {navItems.map(({ id, label, icon: Icon }) => (
-                <button key={id} onClick={() => { setView(id); setMobileMenuOpen(false) }} className={`flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition ${view === id ? 'bg-[#eaf2f2] text-[#123b46]' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'}`}>
+                <button key={id} onClick={() => { setView(id); setMobileMenuOpen(false) }} aria-current={view === id ? 'page' : undefined} className={`flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition ${view === id ? 'bg-[#eaf2f2] text-[#123b46]' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'}`}>
                   <Icon className="size-[18px]" /> {label}
                   {id === 'members' && <span className="ml-auto rounded-md bg-slate-100 px-2 py-0.5 text-[11px] tabular-nums text-slate-500">{members.length}</span>}
                   {id === 'invitations' && pendingInvitations > 0 && <span className="ml-auto rounded-md bg-amber-50 px-2 py-0.5 text-[11px] tabular-nums text-amber-700">{pendingInvitations}</span>}
@@ -325,6 +325,20 @@ export function HospitalAdminDashboard() {
                   <div><p className="text-xs font-bold uppercase tracking-[0.17em] text-teal-700">Ikhtisar rumah sakit</p><h1 className="mt-2 font-heading text-3xl text-slate-900 sm:text-[38px]">Selamat datang{fullName ? `, ${fullName}` : ''}.</h1><p className="mt-2 text-sm text-slate-500">Kelola informasi dan pengguna website rumah sakit Anda.</p></div>
                   <button onClick={() => void loadData()} disabled={loading} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"><RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} /> Perbarui data</button>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setView('registration-access')}
+                  className="mt-6 flex w-full items-center justify-between gap-4 rounded-2xl border border-teal-200 bg-teal-50 p-5 text-left transition hover:border-teal-300 hover:bg-teal-100/70"
+                >
+                  <span className="flex min-w-0 items-center gap-4">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-teal-800 shadow-sm"><ShieldCheck className="size-5" /></span>
+                    <span className="min-w-0">
+                      <span className="block font-semibold text-slate-900">Akses pendaftaran</span>
+                      <span className="mt-1 block text-sm text-slate-600">Atur izin staf untuk melihat pendaftaran dan mengelola identitas pasien.</span>
+                    </span>
+                  </span>
+                  <ArrowUpRight className="size-5 shrink-0 text-teal-800" />
+                </button>
                 <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   <Metric label="Pengguna aktif" value={loading ? '—' : activeMembers} description="Anggota workspace aktif" icon={Users} />
                   <Metric label="Dokter" value={loading ? '—' : contentCounts.doctors} description="Profil dokter aktif" icon={UserRound} />
