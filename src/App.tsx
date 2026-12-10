@@ -39,6 +39,8 @@ function NoAccessPage() {
   )
 }
 
+const authPaths = ['/login', '/dashboard', '/superadmin', '/no-access', '/reset-password', '/accept-invitation']
+
 function AppRoutes() {
   const { session, loading, accessLoading, isSuperadmin, memberships } = useAuth()
   const [path, setPath] = useState(window.location.pathname)
@@ -48,8 +50,6 @@ function AppRoutes() {
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
-
-  const authPaths = ['/login', '/dashboard', '/superadmin', '/no-access', '/reset-password', '/accept-invitation']
 
   useEffect(() => {
     if (path === '/' || !authPaths.includes(path)) return
