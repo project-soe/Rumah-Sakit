@@ -258,7 +258,7 @@ async function handleRequest(
   if (action === "status") {
     const registrationCode = typeof body.registrationCode === "string" ? body.registrationCode.trim() : "";
     const statusToken = typeof body.statusToken === "string" ? body.statusToken : "";
-    if (!/^REG-[0-9]{8}-[A-F0-9]{8}$/.test(registrationCode) || statusToken.length < 32 || statusToken.length > 128) {
+    if (!/^REG-[0-9]{8}-[A-F0-9]{16}$/.test(registrationCode) || statusToken.length < 32 || statusToken.length > 128) {
       return reply({ error: "Kode atau token status tidak valid." }, 400, origin);
     }
     const tokenHash = await sha256Hex(statusToken);
@@ -287,7 +287,7 @@ async function handleRequest(
   const requestedVisitDate = body.requestedVisitDate;
 
   if (patientName.length < 2 || patientName.length > 160) return reply({ error: "Nama harus berisi 2–160 karakter." }, 400, origin);
-  if (!isIsoDate(birthDate) || birthDate >= utcToday()) return reply({ error: "Tanggal lahir tidak valid." }, 400, origin);
+  if (!isIsoDate(birthDate) || birthDate > utcToday()) return reply({ error: "Tanggal lahir tidak valid." }, 400, origin);
   if (!["male", "female", "other", "undisclosed"].includes(String(gender))) return reply({ error: "Jenis kelamin tidak valid." }, 400, origin);
   if (!phone) return reply({ error: "Nomor telepon tidak valid." }, 400, origin);
   if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return reply({ error: "Email tidak valid." }, 400, origin);
@@ -320,7 +320,7 @@ async function handleRequest(
     }
   }
 
-  const registrationCode = `REG-${utcToday().replaceAll("-", "")}-${randomHex(4).toUpperCase()}`;
+  const registrationCode = `REG-${utcToday().replaceAll("-", "")}-${randomHex(8).toUpperCase()}`;
   const statusToken = randomHex(32);
   const statusTokenHash = await sha256Hex(statusToken);
   const { error: insertError } = await admin.from("patient_registrations").insert({
