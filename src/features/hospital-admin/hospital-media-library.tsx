@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { Check, Copy, ImagePlus, LoaderCircle, RefreshCw, Search, Trash2, Upload, X } from 'lucide-react'
+import { Check, Copy, ImagePlus, LoaderCircle, RefreshCw, Search, Trash2, Upload } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 
 type MediaKind = 'logo' | 'favicon' | 'doctor' | 'nurse' | 'gallery' | 'news' | 'facility' | 'service' | 'room' | 'seo'
@@ -48,6 +48,7 @@ export function HospitalMediaLibrary({ hospitalId }: { hospitalId: string }) {
 
   const loadAssets = useCallback(async () => {
     if (!hospitalId) return
+    setAssets([])
     setLoading(true)
     const { data, error } = await supabase.from('media_assets')
       .select('id,hospital_id,bucket,path,kind,mime_type,size_bytes,width,height,alt_text,created_at')
