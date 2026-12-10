@@ -64,7 +64,9 @@ export function HospitalSiteCustomization({ hospitalId }: { hospitalId: string }
     event.preventDefault()
     setSaving(true)
     const values = { ...defaults, ...(theme ?? {}) }
-    const themePayload = { primary_color: values.primary_color, secondary_color: values.secondary_color, accent_color: values.accent_color, font_heading: values.font_heading, font_body: values.font_body, border_radius: values.border_radius, layout: values.layout, color_mode: values.color_mode, updated_at: new Date().toISOString() }\n    const result = theme?.id ? await supabase.from('hospital_themes').update(themePayload).eq('hospital_id', hospitalId) : await supabase.from('hospital_themes').insert({ ...themePayload, hospital_id: hospitalId })\n    const { error } = result
+    const themePayload = { primary_color: values.primary_color, secondary_color: values.secondary_color, accent_color: values.accent_color, font_heading: values.font_heading, font_body: values.font_body, border_radius: values.border_radius, layout: values.layout, color_mode: values.color_mode, updated_at: new Date().toISOString() }
+    const result = theme?.id ? await supabase.from('hospital_themes').update(themePayload).eq('hospital_id', hospitalId) : await supabase.from('hospital_themes').insert({ ...themePayload, hospital_id: hospitalId })
+    const { error } = result
     setSaving(false)
     if (error) setNotice({ type: 'error', text: 'Tema gagal disimpan. Pastikan warna dan opsi sesuai format.' })
     else { setNotice({ type: 'success', text: 'Tema website berhasil disimpan.' }); await load() }
@@ -98,7 +100,8 @@ export function HospitalSiteCustomization({ hospitalId }: { hospitalId: string }
       { hospital_id: hospitalId, location: 'header', name: 'Menu Utama', is_active: true },
       { hospital_id: hospitalId, location: 'footer', name: 'Menu Footer', is_active: true },
     ]
-    const missing = rows.filter((row) => !menus.some((menu) => menu.location === row.location))\n    const { error } = missing.length ? await supabase.from('navigation_menus').insert(missing) : { error: null }
+    const missing = rows.filter((row) => !menus.some((menu) => menu.location === row.location))
+    const { error } = missing.length ? await supabase.from('navigation_menus').insert(missing) : { error: null }
     setSaving(false)
     if (error) setNotice({ type: 'error', text: 'Menu navigasi gagal disiapkan.' })
     else { setNotice({ type: 'success', text: 'Menu header dan footer tersedia.' }); await load() }
@@ -133,7 +136,8 @@ export function HospitalSiteCustomization({ hospitalId }: { hospitalId: string }
     if (seo.og_image_path && !seo.og_image_path.startsWith(hospitalId + '/')) { setNotice({ type: 'error', text: 'OG image harus berasal dari Media Library rumah sakit ini.' }); return }
     setSaving(true)
     const payload = { meta_title: seo.meta_title.trim() || null, meta_description: seo.meta_description.trim() || null, og_image_path: seo.og_image_path || null, canonical_base_url: canonical || null, robots_index: seo.robots_index, robots_follow: seo.robots_follow, sitemap_enabled: seo.sitemap_enabled, updated_at: new Date().toISOString() }
-    const result = seo.id ? await supabase.from('hospital_seo').update(payload).eq('hospital_id', hospitalId) : await supabase.from('hospital_seo').insert({ ...payload, hospital_id: hospitalId })\n    const { error } = result
+    const result = seo.id ? await supabase.from('hospital_seo').update(payload).eq('hospital_id', hospitalId) : await supabase.from('hospital_seo').insert({ ...payload, hospital_id: hospitalId })
+    const { error } = result
     setSaving(false)
     if (error) setNotice({ type: 'error', text: 'Pengaturan SEO gagal disimpan.' })
     else { setNotice({ type: 'success', text: 'Pengaturan SEO berhasil disimpan.' }); await load() }
