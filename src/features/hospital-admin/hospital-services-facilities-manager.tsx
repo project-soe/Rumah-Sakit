@@ -114,6 +114,14 @@ export function HospitalServicesFacilitiesManager({ hospitalId }: { hospitalId: 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!hospitalId || !form.name.trim() || !form.slug.trim()) return
+    if (form.name.trim().length < 2 || form.slug.trim().length > 100 || (kind === 'service' && form.icon.trim() && !/^[a-z0-9-]{1,50}$/i.test(form.icon.trim()))) {
+      setNotice({ kind: 'error', text: 'Periksa nama (minimal 2 karakter), slug (maksimal 100 karakter), dan ikon (huruf, angka, tanda hubung; maksimal 50 karakter).' })
+      return
+    }
+    if (form.photo_path.trim() && (!form.photo_path.trim().startsWith(`${hospitalId}/`) || form.photo_path.includes('..'))) {
+      setNotice({ kind: 'error', text: 'Path foto harus diawali ID rumah sakit diikuti garis miring, misalnya folder-file/namafoto.jpg.' })
+      return
+    }
     const sortOrder = Number(form.sort_order)
     if (!Number.isInteger(sortOrder) || sortOrder < 0) {
       setNotice({ kind: 'error', text: 'Urutan harus berupa bilangan bulat nol atau lebih.' })
@@ -133,14 +141,15 @@ export function HospitalServicesFacilitiesManager({ hospitalId }: { hospitalId: 
       updated_at: new Date().toISOString(),
     }
     const payload = kind === 'service'
-      ? { ...common, icon: form.icon.trim() || null, schedule_info: form.schedule_info.trim() || null, additional_info: form.additional_info.trim() || null }
+      ? { ...common, icon: form.icon.trim().toLowerCase() || null, schedule_info: form.schedule_info.trim() || null, additional_info: form.additional_info.trim() || null }
       : { ...common, category: form.category.trim() || null, location: form.location.trim() || null }
     const result = editingId
       ? await supabase.from(table).update(payload).eq('id', editingId).eq('hospital_id', hospitalId)
       : await supabase.from(table).insert({ ...payload, hospital_id: hospitalId })
     setSaving(false)
     if (result.error) {
-      setNotice({ kind: 'error', text: result.error.code === '23505' ? 'Slug sudah digunakan. Ubah slug agar unik.' : 'Data gagal disimpan. Periksa isian dan izin akun.' })
+      console.error('Hospital CMS save failed:', { code: result.error.code, message: result.error.message, details: result.error.details, hint: result.error.hint })
+      setNotice({ kind: 'error', text: result.error.code === '23505' ? 'Slug sudah digunakan. Ubah slug agar unik.' : result.error.code === '23514' ? 'Ada isian yang tidak sesuai aturan database. Periksa ikon, slug, panjang teks, dan path foto.' : result.error.code === '42501' ? 'Akun belum memiliki izin untuk menyimpan data ini.' : `Data gagal disimpan: ${result.error.message}` })
       return
     }
     setNotice({ kind: 'success', text: editingId ? 'Perubahan berhasil disimpan.' : 'Data baru berhasil ditambahkan.' })
@@ -194,11 +203,11 @@ export function HospitalServicesFacilitiesManager({ hospitalId }: { hospitalId: 
             <div className="flex items-center justify-between gap-3"><h2 className="font-semibold text-slate-900">{editingId ? 'Ubah' : 'Tambah'} {kind === 'service' ? 'layanan' : 'fasilitas'}</h2><button type="button" onClick={closeForm} className="rounded-lg p-2 text-slate-500 hover:bg-white" aria-label="Tutup formulir"><X className="size-4" /></button></div>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="space-y-1.5"><span className="text-sm font-medium text-slate-700">Nama *</span><input required maxLength={160} value={form.name} onChange={(e) => updateField('name', e.target.value)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm" /></label>
-              <label className="space-y-1.5"><span className="text-sm font-medium text-slate-700">Slug URL *</span><input required maxLength={180} value={form.slug} onChange={(e) => updateField('slug', e.target.value)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm" /><span className="text-xs text-slate-400">Otomatis dari nama; harus unik pada rumah sakit ini.</span></label>
+              <label className="space-y-1.5"><span className="text-sm font-medium text-slate-700">Slug URL *</span><input required maxLength={100} value={form.slug} onChange={(e) => updateField('slug', e.target.value)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm" /><span className="text-xs text-slate-400">Otomatis dari nama; harus unik pada rumah sakit ini.</span></label>
               <label className="space-y-1.5 sm:col-span-2"><span className="text-sm font-medium text-slate-700">Deskripsi</span><textarea rows={3} maxLength={5000} value={form.description} onChange={(e) => updateField('description', e.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm" /></label>
               {kind === 'service' ? (
                 <>
-                  <label className="space-y-1.5"><span className="text-sm font-medium text-slate-700">Nama ikon (opsional)</span><input maxLength={80} value={form.icon} onChange={(e) => updateField('icon', e.target.value)} placeholder="mis. heart-pulse" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm" /></label>
+                  <label className="space-y-1.5"><span className="text-sm font-medium text-slate-700">Nama ikon (opsional)</span><input maxLength={50} value={form.icon} onChange={(e) => updateField('icon', e.target.value.toLowerCase())} placeholder="mis. heart-pulse" pattern="[a-z0-9-]{1,50}" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm" /></label>
                   <label className="space-y-1.5"><span className="text-sm font-medium text-slate-700">Informasi jadwal</span><input maxLength={500} value={form.schedule_info} onChange={(e) => updateField('schedule_info', e.target.value)} placeholder="Senin–Jumat, 08.00–16.00" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm" /></label>
                   <label className="space-y-1.5 sm:col-span-2"><span className="text-sm font-medium text-slate-700">Informasi tambahan</span><textarea rows={2} maxLength={3000} value={form.additional_info} onChange={(e) => updateField('additional_info', e.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm" /></label>
                 </>
@@ -208,7 +217,7 @@ export function HospitalServicesFacilitiesManager({ hospitalId }: { hospitalId: 
                   <label className="space-y-1.5"><span className="text-sm font-medium text-slate-700">Lokasi</span><input maxLength={180} value={form.location} onChange={(e) => updateField('location', e.target.value)} placeholder="mis. Gedung A, lantai 1" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm" /></label>
                 </>
               )}
-              <label className="space-y-1.5 sm:col-span-2"><span className="text-sm font-medium text-slate-700">Path foto (opsional)</span><input maxLength={500} value={form.photo_path} onChange={(e) => updateField('photo_path', e.target.value)} placeholder="Path file pada Supabase Storage (bukan URL publik)" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm" /></label>
+              <label className="space-y-1.5 sm:col-span-2"><span className="text-sm font-medium text-slate-700">Path foto (opsional)</span><input maxLength={500} value={form.photo_path} onChange={(e) => updateField('photo_path', e.target.value)} placeholder="Path relatif yang diawali ID rumah sakit + / (diisi setelah unggah melalui Media Library)" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm" /></label>
               <label className="space-y-1.5"><span className="text-sm font-medium text-slate-700">Urutan tampilan</span><input type="number" min="0" step="1" value={form.sort_order} onChange={(e) => updateField('sort_order', e.target.value)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm" /></label>
               <label className="space-y-1.5"><span className="text-sm font-medium text-slate-700">Status</span><select value={form.status} onChange={(e) => updateField('status', e.target.value)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="draft">Draft</option><option value="published">Publikasikan</option></select></label>
             </div>
