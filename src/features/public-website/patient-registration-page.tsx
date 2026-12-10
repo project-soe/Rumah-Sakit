@@ -287,6 +287,13 @@ export function PatientRegistrationPage({
       {error && <p role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
       {notice && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">{notice}</p>}
 
+      <div className="mx-auto mt-6 max-w-2xl rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="flex items-center gap-2 text-sm font-medium text-slate-700"><ShieldCheck className="size-4 text-teal-700" /> Verifikasi keamanan</div>
+        <div ref={containerRef} className="mt-2 min-h-[65px]" />
+        {!captchaReady && !captchaError && <p className="text-xs text-slate-500">Memuat verifikasi Cloudflare...</p>}
+        {captchaError && <p role="alert" className="text-xs text-rose-700">{captchaError}</p>}
+      </div>
+
       {result && (
         <div className="mx-auto mt-6 max-w-2xl rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
           <div className="flex items-center gap-2 font-semibold text-emerald-900"><CheckCircle2 className="size-5" /> Permintaan berhasil dikirim</div>
@@ -322,13 +329,6 @@ export function PatientRegistrationPage({
           <input aria-hidden="true" tabIndex={-1} autoComplete="off" value={form.honeypot} onChange={(event) => update('honeypot', event.target.value)} className="absolute -left-[10000px] h-px w-px opacity-0" />
           <label className="flex items-start gap-3 text-sm leading-6 text-slate-600"><input required type="checkbox" className="mt-1 size-4 accent-teal-700" /><span>Saya menyetujui pemrosesan data identitas untuk permintaan pendaftaran ini dan memahami bahwa jadwal kunjungan harus dikonfirmasi oleh petugas rumah sakit.</span></label>
 
-          <div className="space-y-2 border-t border-slate-100 pt-5">
-            <div className="flex items-center gap-2 text-sm font-medium text-slate-700"><ShieldCheck className="size-4 text-teal-700" /> Verifikasi keamanan</div>
-            <div ref={containerRef} className="min-h-[65px]" />
-            {!captchaReady && !captchaError && <p className="text-xs text-slate-500">Memuat verifikasi Cloudflare...</p>}
-            {captchaError && <p role="alert" className="text-xs text-rose-700">{captchaError}</p>}
-          </div>
-
           <button type="submit" disabled={submitting || !turnstileToken} className="w-full rounded-xl bg-[#123b46] px-5 py-3 font-semibold text-white transition hover:bg-[#0d3038] disabled:cursor-not-allowed disabled:opacity-50">{submitting ? 'Mengirim permintaan...' : 'Kirim permintaan pendaftaran'}</button>
           <p className="text-center text-xs leading-5 text-slate-500">Data yang diminta terbatas pada identitas dan kebutuhan kunjungan awal. Informasi medis disampaikan langsung kepada tenaga kesehatan melalui proses pemeriksaan.</p>
         </form>
@@ -337,7 +337,6 @@ export function PatientRegistrationPage({
           <div><h2 className="text-lg font-semibold text-slate-900">Cek status permintaan</h2><p className="mt-1 text-xs leading-5 text-slate-500">Masukkan kode pendaftaran dan token rahasia yang diberikan setelah formulir dikirim.</p></div>
           <label className="block"><span className="mb-1.5 block text-sm font-medium text-slate-700">Kode pendaftaran</span><input required value={registrationCode} onChange={(event) => setRegistrationCode(event.target.value.toUpperCase())} placeholder="REG-20261210-..." className="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-mono text-sm outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100" /></label>
           <label className="block"><span className="mb-1.5 block text-sm font-medium text-slate-700">Token status</span><input required type="password" minLength={32} value={statusToken} onChange={(event) => setStatusToken(event.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-mono text-sm outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100" /></label>
-          <div className="space-y-2 border-t border-slate-100 pt-5"><div className="flex items-center gap-2 text-sm font-medium text-slate-700"><ShieldCheck className="size-4 text-teal-700" /> Verifikasi keamanan</div><div ref={containerRef} className="min-h-[65px]" />{!captchaReady && !captchaError && <p className="text-xs text-slate-500">Memuat verifikasi Cloudflare...</p>}{captchaError && <p role="alert" className="text-xs text-rose-700">{captchaError}</p>}</div>
           <button type="submit" disabled={submitting || !turnstileToken} className="w-full rounded-xl bg-[#123b46] px-5 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{submitting ? 'Memeriksa...' : 'Periksa status'}</button>
           {statusResult && <div className="rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="font-semibold text-slate-900">{statusLabel(statusResult.status)}</p><p className="mt-2 text-sm text-slate-600">Kode: {statusResult.registration_code}</p><p className="mt-1 text-sm text-slate-600">Tanggal diminta: {new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${statusResult.requested_visit_date}T00:00:00Z`))}</p><p className="mt-1 text-xs text-slate-500">Dikirim: {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(statusResult.created_at))}</p></div>}
         </form>
