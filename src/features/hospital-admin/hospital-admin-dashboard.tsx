@@ -25,6 +25,7 @@ import { supabase } from '@/lib/supabase'
 import { HospitalProfileEditor } from '@/features/hospital-admin/hospital-profile-editor'
 import { HospitalContactEditor } from '@/features/hospital-admin/hospital-contact-editor'
 import { HospitalServicesFacilitiesManager } from '@/features/hospital-admin/hospital-services-facilities-manager'
+import { HospitalDoctorsDepartmentsManager } from '@/features/hospital-admin/hospital-doctors-departments-manager'
 
 type Hospital = {
   id: string
@@ -58,7 +59,7 @@ type Usage = {
   storage_bytes: { used: number; limit: number | null }
 }
 
-type View = 'overview' | 'members' | 'invitations' | 'profile' | 'contacts' | 'services'
+type View = 'overview' | 'members' | 'invitations' | 'profile' | 'contacts' | 'services' | 'doctors'
 
 const dateFormatter = new Intl.DateTimeFormat('id-ID', {
   day: '2-digit',
@@ -272,6 +273,7 @@ export function HospitalAdminDashboard() {
               <button onClick={() => { setView("profile"); setMobileMenuOpen(false) }} aria-current={view === "profile" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><Building2 className="size-[17px]" /> Profil rumah sakit</button>
               <button onClick={() => { setView("contacts"); setMobileMenuOpen(false) }} aria-current={view === "contacts" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><FileText className="size-[17px]" /> Kontak & lokasi</button>
               <button onClick={() => { setView("services"); setMobileMenuOpen(false) }} aria-current={view === "services" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><Activity className="size-[17px]" /> Layanan & fasilitas</button>
+              <button onClick={() => { setView("doctors"); setMobileMenuOpen(false) }} aria-current={view === "doctors" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><UserRound className="size-[17px]" /> Dokter & departemen</button>
               <div className="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-slate-400"><Newspaper className="size-[17px]" /> Berita</div>
               <p className="px-3 pt-1 text-[10px] text-slate-400">Modul CMS akan diaktifkan bertahap.</p>
             </div>
@@ -345,6 +347,7 @@ export function HospitalAdminDashboard() {
             {view === 'profile' && <HospitalProfileEditor hospitalId={hospitalId} hospitalName={hospital?.name ?? ''} />}
             {view === 'contacts' && <HospitalContactEditor hospitalId={hospitalId} />}
             {view === 'services' && <HospitalServicesFacilitiesManager hospitalId={hospitalId} />}
+            {view === 'doctors' && <HospitalDoctorsDepartmentsManager hospitalId={hospitalId} />}
             {view === 'members' && (
               <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
