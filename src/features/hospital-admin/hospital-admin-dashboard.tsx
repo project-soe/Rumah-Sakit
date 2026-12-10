@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   Activity,
   ArrowUpRight,
   Building2,
   CalendarDays,
+  Check,
+  Copy,
   ChevronDown,
   FileText,
   LayoutDashboard,
@@ -12,6 +14,7 @@ import {
   Menu,
   Newspaper,
   Palette,
+  Plus,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -132,6 +135,10 @@ export function HospitalAdminDashboard() {
   const [notice, setNotice] = useState('')
   const [search, setSearch] = useState('')
   const [busyMember, setBusyMember] = useState<string | null>(null)
+  const [inviteEmail, setInviteEmail] = useState('')
+  const [creatingInvitation, setCreatingInvitation] = useState(false)
+  const [invitationLink, setInvitationLink] = useState('')
+  const [copiedInvitation, setCopiedInvitation] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -227,6 +234,50 @@ export function HospitalAdminDashboard() {
     setMembers((current) => current.map((item) => item.id === member.id ? { ...item, is_active: nextActive } : item))
     setNotice(`Akses anggota berhasil ${nextActive ? 'diaktifkan' : 'dinonaktifkan'}.`)
     await loadData()
+  }
+
+  async function createStaffInvitation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const email = inviteEmail.trim().toLowerCase()
+    if (!email || creatingInvitation) return
+    setCreatingInvitation(true)
+    setNotice('')
+    setLoadError('')
+    setInvitationLink('')
+    setCopiedInvitation(false)
+
+    const { data, error } = await supabase.rpc('create_invitation', {
+      p_hospital_id: hospitalId,
+      p_email: email,
+      p_role: 'hospital_staff',
+      p_valid_days: 7,
+    })
+
+    setCreatingInvitation(false)
+    if (error || !data?.token) {
+      setNotice(error?.message?.toLowerCase().includes('already')
+        ? 'Undangan untuk email ini mungkin sudah ada. Periksa daftar undangan tertunda.'
+        : 'Undangan gagal dibuat. Pastikan rumah sakit aktif dan akun Anda memiliki akses Hospital Admin.')
+      return
+    }
+
+    const baseUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? 'https://rumah-sakit.hafshah06062020.workers.dev'
+      : window.location.origin
+    setInvitationLink(`${baseUrl}/accept-invitation?token=${encodeURIComponent(data.token)}`)
+    setInviteEmail('')
+    setNotice('Undangan staf berhasil dibuat. Bagikan tautan aktivasi ini kepada staf yang bersangkutan.')
+    await loadData()
+  }
+
+  async function copyInvitationLink() {
+    if (!invitationLink) return
+    try {
+      await navigator.clipboard.writeText(invitationLink)
+      setCopiedInvitation(true)
+    } catch {
+      setNotice('Tautan tidak dapat disalin otomatis. Tekan lama tautan untuk menyalinnya.')
+    }
   }
 
   async function revokeInvitation(invitation: Invitation) {
@@ -407,12 +458,31 @@ export function HospitalAdminDashboard() {
               </section>
             )}
             {view === 'invitations' && (
-              <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="border-b border-slate-100 p-5 sm:px-6"><h1 className="text-xl font-semibold text-slate-900">Undangan pengguna</h1><p className="mt-1 text-sm text-slate-500">Pantau undangan yang dibuat untuk workspace ini.</p></div>
-                {loading ? <p className="p-8 text-center text-sm text-slate-500">Memuat undangan...</p> : invitations.length === 0 ? <div className="p-10 text-center"><CalendarDays className="mx-auto size-8 text-slate-300" /><p className="mt-3 font-medium text-slate-700">Belum ada undangan</p><p className="mt-1 text-sm text-slate-500">Alur pembuatan dan pengiriman undangan akan diaktifkan setelah proses aktivasi akun aman tersedia.</p></div> : (
-                  <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400"><tr><th className="px-6 py-3 font-semibold">Email</th><th className="px-6 py-3 font-semibold">Peran</th><th className="px-6 py-3 font-semibold">Status</th><th className="px-6 py-3 font-semibold">Kedaluwarsa</th><th className="px-6 py-3 text-right font-semibold">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{invitations.map((invitation) => <tr key={invitation.id}><td className="px-6 py-4 font-medium text-slate-800">{invitation.email}</td><td className="px-6 py-4 text-slate-500">{invitation.role === 'hospital_admin' ? 'Hospital Admin' : 'Staf rumah sakit'}</td><td className="px-6 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${invitation.status === 'pending' ? 'bg-amber-50 text-amber-700' : invitation.status === 'accepted' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{invitation.status === 'pending' ? 'Menunggu' : invitation.status === 'accepted' ? 'Diterima' : 'Dicabut'}</span></td><td className="px-6 py-4 text-slate-500">{formatDate(invitation.expires_at)}</td><td className="px-6 py-4 text-right">{invitation.status === 'pending' ? <button onClick={() => void revokeInvitation(invitation)} className="rounded-lg px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Cabut</button> : <span className="text-xs text-slate-400">—</span>}</td></tr>)}</tbody></table></div>
-                )}
-              </section>
+              <div className="space-y-5">
+                <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-teal-50 text-teal-800"><Plus className="size-5" /></span>
+                    <div><h1 className="text-xl font-semibold text-slate-900">Tambah staf rumah sakit</h1><p className="mt-1 text-sm text-slate-500">Buat undangan untuk anggota baru pada rumah sakit ini.</p></div>
+                  </div>
+                  <form onSubmit={(event) => void createStaffInvitation(event)} className="mt-5 flex flex-col gap-3 sm:flex-row">
+                    <label className="min-w-0 flex-1"><span className="mb-1.5 block text-sm font-medium text-slate-700">Email staf</span><input required type="email" maxLength={254} autoComplete="email" value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} placeholder="nama@contoh.com" className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm outline-none focus:border-teal-700" /></label>
+                    <button type="submit" disabled={creatingInvitation || !inviteEmail.trim()} className="mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#123b46] px-5 text-sm font-semibold text-white hover:bg-[#1b5360] disabled:cursor-not-allowed disabled:opacity-50"><Plus className="size-4" />{creatingInvitation ? 'Membuat...' : 'Buat undangan staf'}</button>
+                  </form>
+                  <p className="mt-3 text-xs leading-5 text-slate-500">Undangan berlaku 7 hari. Email otomatis belum dikonfigurasi, jadi tautan aktivasi perlu kamu bagikan sendiri kepada staf melalui kanal pribadi.</p>
+                  {invitationLink && <div className="mt-4 rounded-xl border border-teal-200 bg-teal-50 p-4">
+                    <p className="text-sm font-semibold text-teal-900">Tautan aktivasi berhasil dibuat</p>
+                    <p className="mt-1 break-all text-xs leading-5 text-teal-800">{invitationLink}</p>
+                    <button type="button" onClick={() => void copyInvitationLink()} className="mt-3 inline-flex h-9 items-center gap-2 rounded-lg bg-white px-3 text-xs font-semibold text-teal-900 ring-1 ring-teal-200">{copiedInvitation ? <Check className="size-4" /> : <Copy className="size-4" />}{copiedInvitation ? 'Tersalin' : 'Salin tautan aktivasi'}</button>
+                    <p className="mt-2 text-xs text-teal-800">Tautan ini hanya ditampilkan sekali. Simpan atau bagikan sekarang; jangan kirim ke orang lain.</p>
+                  </div>}
+                </section>
+                <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                  <div className="border-b border-slate-100 p-5 sm:px-6"><h2 className="font-semibold text-slate-900">Riwayat undangan</h2><p className="mt-1 text-sm text-slate-500">Pantau status undangan untuk workspace ini.</p></div>
+                  {loading ? <p className="p-8 text-center text-sm text-slate-500">Memuat undangan...</p> : invitations.length === 0 ? <div className="p-10 text-center"><CalendarDays className="mx-auto size-8 text-slate-300" /><p className="mt-3 font-medium text-slate-700">Belum ada undangan</p><p className="mt-1 text-sm text-slate-500">Undangan staf yang dibuat akan muncul di sini.</p></div> : (
+                    <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400"><tr><th className="px-6 py-3 font-semibold">Email</th><th className="px-6 py-3 font-semibold">Peran</th><th className="px-6 py-3 font-semibold">Status</th><th className="px-6 py-3 font-semibold">Kedaluwarsa</th><th className="px-6 py-3 text-right font-semibold">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{invitations.map((invitation) => <tr key={invitation.id}><td className="px-6 py-4 font-medium text-slate-800">{invitation.email}</td><td className="px-6 py-4 text-slate-500">{invitation.role === 'hospital_admin' ? 'Hospital Admin' : 'Staf rumah sakit'}</td><td className="px-6 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${invitation.status === 'pending' ? 'bg-amber-50 text-amber-700' : invitation.status === 'accepted' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{invitation.status === 'pending' ? 'Menunggu' : invitation.status === 'accepted' ? 'Diterima' : 'Dicabut'}</span></td><td className="px-6 py-4 text-slate-500">{formatDate(invitation.expires_at)}</td><td className="px-6 py-4 text-right">{invitation.status === 'pending' ? <button onClick={() => void revokeInvitation(invitation)} className="rounded-lg px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Cabut</button> : <span className="text-xs text-slate-400">—</span>}</td></tr>)}</tbody></table></div>
+                  )}
+                </section>
+              </div>
             )}
           </main>
         </div>
