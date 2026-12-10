@@ -7,6 +7,7 @@ import {
   ChevronDown,
   FileText,
   LayoutDashboard,
+  Images,
   LogOut,
   Menu,
   Newspaper,
@@ -27,6 +28,7 @@ import { HospitalContactEditor } from '@/features/hospital-admin/hospital-contac
 import { HospitalServicesFacilitiesManager } from '@/features/hospital-admin/hospital-services-facilities-manager'
 import { HospitalDoctorsDepartmentsManager } from '@/features/hospital-admin/hospital-doctors-departments-manager'
 import { HospitalDoctorSchedulesCredentials } from '@/features/hospital-admin/hospital-doctor-schedules-credentials'
+import { HospitalMediaLibrary } from '@/features/hospital-admin/hospital-media-library'
 
 type Hospital = {
   id: string
@@ -60,7 +62,7 @@ type Usage = {
   storage_bytes: { used: number; limit: number | null }
 }
 
-type View = 'overview' | 'members' | 'invitations' | 'profile' | 'contacts' | 'services' | 'doctors' | 'doctor-operations'
+type View = 'overview' | 'members' | 'invitations' | 'profile' | 'contacts' | 'services' | 'doctors' | 'doctor-operations' | 'media'
 
 const dateFormatter = new Intl.DateTimeFormat('id-ID', {
   day: '2-digit',
@@ -276,6 +278,7 @@ export function HospitalAdminDashboard() {
               <button onClick={() => { setView("services"); setMobileMenuOpen(false) }} aria-current={view === "services" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><Activity className="size-[17px]" /> Layanan & fasilitas</button>
               <button onClick={() => { setView("doctors"); setMobileMenuOpen(false) }} aria-current={view === "doctors" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><UserRound className="size-[17px]" /> Dokter & departemen</button>
               <button onClick={() => { setView("doctor-operations"); setMobileMenuOpen(false) }} aria-current={view === "doctor-operations" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><CalendarDays className="size-[17px]" /> Jadwal & kredensial</button>
+              <button onClick={() => { setView("media"); setMobileMenuOpen(false) }} aria-current={view === "media" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><Images className="size-[17px]" /> Media Library</button>
               <div className="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-slate-400"><Newspaper className="size-[17px]" /> Berita</div>
               <p className="px-3 pt-1 text-[10px] text-slate-400">Modul CMS akan diaktifkan bertahap.</p>
             </div>
@@ -351,6 +354,7 @@ export function HospitalAdminDashboard() {
             {view === 'services' && <HospitalServicesFacilitiesManager hospitalId={hospitalId} />}
             {view === 'doctors' && <HospitalDoctorsDepartmentsManager hospitalId={hospitalId} />}
             {view === 'doctor-operations' && <HospitalDoctorSchedulesCredentials hospitalId={hospitalId} />}
+            {view === 'media' && <HospitalMediaLibrary hospitalId={hospitalId} />}
             {view === 'members' && (
               <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
