@@ -87,10 +87,11 @@ export function HospitalContactEditor({ hospitalId }: { hospitalId: string }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!hospitalId || !isDirty) return
-    let socialLinks: unknown
+    let socialLinks: Record<string, string>
     try {
-      socialLinks = JSON.parse(form.social_links_text || '{}')
-      if (!socialLinks || Array.isArray(socialLinks) || typeof socialLinks !== 'object') throw new Error('invalid')
+      const parsed: unknown = JSON.parse(form.social_links_text || '{}')
+      if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object' || Object.values(parsed).some((value) => typeof value !== 'string')) throw new Error('invalid')
+      socialLinks = parsed as Record<string, string>
     } catch {
       setNotice({ kind: 'error', text: 'Tautan media sosial harus berupa objek JSON yang valid.' })
       return
