@@ -84,18 +84,17 @@ export function HospitalMediaLibrary({ hospitalId }: { hospitalId: string }) {
       setNotice({ type: 'error', text: 'Ukuran gambar harus lebih dari 0 dan maksimal 5 MB.' })
       return
     }
-    let width: number | null = null
-    let height: number | null = null
+    let dimensions: { width: number; height: number }
     try {
       const bitmap = await createImageBitmap(file)
-      width = bitmap.width
-      height = bitmap.height
+      dimensions = { width: bitmap.width, height: bitmap.height }
       bitmap.close()
-      if (width < 1 || height < 1 || width > 20000 || height > 20000) throw new Error('Dimensi gambar tidak valid.')
+      if (dimensions.width < 1 || dimensions.height < 1 || dimensions.width > 20000 || dimensions.height > 20000) throw new Error('Dimensi gambar tidak valid.')
     } catch {
       setNotice({ type: 'error', text: 'File tidak dapat dibaca sebagai gambar yang valid.' })
       return
     }
+    const { width, height } = dimensions
     setUploading(true)
     setNotice(null)
     const path = `${hospitalId}/${kind}/${crypto.randomUUID()}.${extensionByType[file.type]}`
