@@ -141,7 +141,7 @@ export function HospitalMediaLibrary({ hospitalId }: { hospitalId: string }) {
   }
 
   async function archiveAsset(asset: MediaAsset) {
-    if (!window.confirm('Arsipkan gambar ini? Gambar tidak lagi muncul di Media Library.')) return
+    if (!window.confirm('Sembunyikan gambar ini dari Media Library? File Storage dan URL publiknya tetap aktif.')) return
     const { error } = await supabase.from('media_assets').update({ deleted_at: new Date().toISOString() })
       .eq('id', asset.id).eq('hospital_id', hospitalId)
     if (error) {
@@ -149,7 +149,7 @@ export function HospitalMediaLibrary({ hospitalId }: { hospitalId: string }) {
       return
     }
     setAssets((current) => current.filter((item) => item.id !== asset.id))
-    setNotice({ type: 'success', text: 'Gambar berhasil diarsipkan. File fisik tetap tersimpan.' })
+    setNotice({ type: 'success', text: 'Gambar disembunyikan dari daftar Media Library. File fisik dan URL publiknya tetap aktif.' })
   }
 
   async function deleteAsset(asset: MediaAsset) {
@@ -220,13 +220,13 @@ export function HospitalMediaLibrary({ hospitalId }: { hospitalId: string }) {
               return <article key={asset.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
                 <a href={data.publicUrl} target="_blank" rel="noreferrer" className="block aspect-[16/10] overflow-hidden bg-slate-100"><img src={data.publicUrl} alt={asset.alt_text || category} loading="lazy" className="size-full object-cover transition hover:scale-[1.02]" /></a>
                 <div className="space-y-3 p-4">
-                  <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold text-slate-800">{category}</p><p className="mt-0.5 truncate text-xs text-slate-400">{asset.path.split('/').at(-1)}</p></div><span className="shrink-0 rounded-lg bg-slate-100 px-2 py-1 text-[11px] text-slate-500">{formatBytes(asset.size_bytes)}</span></div>
+                  <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold text-slate-800">{category}</p><p className="mt-0.5 truncate text-xs text-slate-400">{asset.path.split('/').pop()}</p></div><span className="shrink-0 rounded-lg bg-slate-100 px-2 py-1 text-[11px] text-slate-500">{formatBytes(asset.size_bytes)}</span></div>
                   <p className="text-xs text-slate-500">{asset.width && asset.height ? `${asset.width} × ${asset.height} px · ` : ''}{formatDate(asset.created_at)}</p>
                   {editingAlt === asset.id ? <div className="space-y-2"><input autoFocus maxLength={300} value={altDraft} onChange={(event) => setAltDraft(event.target.value)} placeholder="Teks alternatif gambar" className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" /><div className="flex gap-2"><button type="button" onClick={() => void saveAltText(asset)} disabled={savingAlt} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#123b46] px-3 text-xs font-semibold text-white"><Check className="size-3.5" /> Simpan</button><button type="button" onClick={() => setEditingAlt(null)} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600">Batal</button></div></div> : <p className="line-clamp-2 min-h-8 text-xs text-slate-500">{asset.alt_text || 'Belum ada alt text'}</p>}
                   <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
                     <button type="button" onClick={() => { setEditingAlt(asset.id); setAltDraft(asset.alt_text ?? '') }} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600">Ubah alt text</button>
                     <button type="button" onClick={() => void copyUrl(asset)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600">{copiedId === asset.id ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}{copiedId === asset.id ? 'Tersalin' : 'Salin URL'}</button>
-                    <button type="button" onClick={() => void archiveAsset(asset)} className="rounded-lg px-3 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50">Arsipkan</button>
+                    <button type="button" onClick={() => void archiveAsset(asset)} className="rounded-lg px-3 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50">Sembunyikan</button>
                     <button type="button" onClick={() => void deleteAsset(asset)} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50"><Trash2 className="size-3.5" /> Hapus</button>
                   </div>
                 </div>
