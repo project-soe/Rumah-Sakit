@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   Newspaper,
+  Palette,
   RefreshCw,
   Search,
   ShieldCheck,
