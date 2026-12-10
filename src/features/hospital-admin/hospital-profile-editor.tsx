@@ -46,7 +46,7 @@ const fields: Array<{ name: keyof ProfileForm; label: string; hint: string; mult
 
 export function HospitalProfileEditor({ hospitalId, hospitalName }: { hospitalId: string; hospitalName: string }) {
   const [form, setForm] = useState<ProfileForm>({ ...emptyProfile, display_name: hospitalName })
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
 
@@ -83,7 +83,6 @@ export function HospitalProfileEditor({ hospitalId, hospitalName }: { hospitalId
       setLoading(false)
     }
     if (hospitalId) void loadProfile()
-    else setLoading(false)
     return () => { active = false }
   }, [hospitalId, hospitalName])
 
