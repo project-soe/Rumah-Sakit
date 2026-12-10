@@ -23,8 +23,8 @@ begin
   end if;
 
   if not has_table_privilege('authenticated', 'public.patients', 'SELECT')
-     or not has_table_privilege('authenticated', 'public.patients', 'INSERT')
-     or not has_table_privilege('authenticated', 'public.patients', 'UPDATE') then
+     or not has_any_column_privilege('authenticated', 'public.patients', 'INSERT')
+     or not has_any_column_privilege('authenticated', 'public.patients', 'UPDATE') then
     raise exception 'authenticated must have only the required patient master operations';
   end if;
 
