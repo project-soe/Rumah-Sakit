@@ -9,7 +9,7 @@ type StaffMember = {
   is_active: boolean
 }
 
-type PermissionCode = 'registration.read' | 'registration.manage'
+type PermissionCode = 'registration.read' | 'registration.manage' | 'patient.identity.read' | 'patient.identity.manage'
 type PermissionRow = { user_id: string; permission_code: PermissionCode }
 
 const permissionOptions: Array<{ code: PermissionCode; label: string; description: string }> = [
@@ -22,6 +22,16 @@ const permissionOptions: Array<{ code: PermissionCode; label: string; descriptio
     code: 'registration.manage',
     label: 'Kelola pendaftaran',
     description: 'Dapat melihat antrean dan mengubah status pendaftaran.',
+  },
+  {
+    code: 'patient.identity.read',
+    label: 'Lihat identitas pasien',
+    description: 'Dapat mencari dan melihat identitas master pasien tanpa akses rekam medis.',
+  },
+  {
+    code: 'patient.identity.manage',
+    label: 'Kelola identitas pasien',
+    description: 'Dapat membuat dan memperbarui identitas master pasien. Tidak termasuk akses klinis.',
   },
 ]
 
@@ -59,7 +69,7 @@ export function HospitalRegistrationAccessManager({ hospitalId }: { hospitalId: 
       supabase.from('hospital_member_permissions')
         .select('user_id,permission_code')
         .eq('hospital_id', hospitalId)
-        .in('permission_code', ['registration.read', 'registration.manage']),
+        .in('permission_code', ['registration.read', 'registration.manage', 'patient.identity.read', 'patient.identity.manage']),
     ])
 
     if (permissionResult.error) {
@@ -120,7 +130,7 @@ export function HospitalRegistrationAccessManager({ hospitalId }: { hospitalId: 
           <p className="text-xs font-bold uppercase tracking-[0.17em] text-teal-700">Keamanan data</p>
           <h1 className="mt-2 text-2xl font-semibold text-slate-900">Akses pendaftaran pasien</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-            Berikan izin hanya kepada staf yang memang bertugas menangani pendaftaran. Akses ini tidak memberikan hak melihat rekam medis atau riwayat penyakit.
+            Berikan izin sesuai tugas staf. Izin identitas pasien terpisah dari pendaftaran dan tidak memberikan hak melihat rekam medis atau riwayat penyakit.
           </p>
         </div>
         <button onClick={() => void loadData()} disabled={loading} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50">
@@ -130,7 +140,7 @@ export function HospitalRegistrationAccessManager({ hospitalId }: { hospitalId: 
 
       <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
         <ShieldCheck className="mt-0.5 size-5 shrink-0" />
-        <p>Hospital Admin tidak otomatis dapat membaca data pendaftaran. Izin di bawah hanya berlaku untuk staf aktif pada rumah sakit ini. Izin rekam medis dan data klinis dikelola melalui kebijakan terpisah.</p>
+        <p>Hospital Admin tidak otomatis dapat membaca data pendaftaran. Izin di bawah hanya berlaku untuk staf aktif pada rumah sakit ini. Izin identitas pasien tidak membuka data klinis. Izin rekam medis dokter dikelola melalui proses verifikasi terpisah.</p>
       </div>
 
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
