@@ -62,10 +62,9 @@ export function HospitalSiteCustomization({ hospitalId }: { hospitalId: string }
 
   async function saveTheme(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!theme) return
     setSaving(true)
-    const { id: _id, ...values } = theme
-    const { error } = await supabase.from('hospital_themes').upsert({ ...values, hospital_id: hospitalId, updated_at: new Date().toISOString() }, { onConflict: 'hospital_id' })
+    const values = { ...defaults, ...(theme ?? {}) }
+    const { error } = await supabase.from('hospital_themes').upsert({ primary_color: values.primary_color, secondary_color: values.secondary_color, accent_color: values.accent_color, font_heading: values.font_heading, font_body: values.font_body, border_radius: values.border_radius, layout: values.layout, color_mode: values.color_mode, hospital_id: hospitalId, updated_at: new Date().toISOString() }, { onConflict: 'hospital_id' })
     setSaving(false)
     if (error) setNotice({ type: 'error', text: 'Tema gagal disimpan. Pastikan warna dan opsi sesuai format.' })
     else { setNotice({ type: 'success', text: 'Tema website berhasil disimpan.' }); await load() }
