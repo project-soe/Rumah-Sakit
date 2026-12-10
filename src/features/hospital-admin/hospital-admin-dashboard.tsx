@@ -22,6 +22,7 @@ import {
 import { useAuth } from '@/features/auth/use-auth'
 import { navigate } from '@/app/router/navigation'
 import { supabase } from '@/lib/supabase'
+import { HospitalProfileEditor } from '@/features/hospital-admin/hospital-profile-editor'
 
 type Hospital = {
   id: string
@@ -55,7 +56,7 @@ type Usage = {
   storage_bytes: { used: number; limit: number | null }
 }
 
-type View = 'overview' | 'members' | 'invitations'
+type View = 'overview' | 'members' | 'invitations' | 'profile'
 
 const dateFormatter = new Intl.DateTimeFormat('id-ID', {
   day: '2-digit',
@@ -266,7 +267,7 @@ export function HospitalAdminDashboard() {
             </nav>
             <p className="mb-3 mt-8 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Konten website</p>
             <div className="space-y-1">
-              <div className="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-slate-400"><Building2 className="size-[17px]" /> Profil rumah sakit</div>
+              <button onClick={() => { setView("profile"); setMobileMenuOpen(false) }} aria-current={view === "profile" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><Building2 className="size-[17px]" /> Profil rumah sakit</button>
               <div className="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-slate-400"><FileText className="size-[17px]" /> Halaman & layanan</div>
               <div className="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-slate-400"><Newspaper className="size-[17px]" /> Berita</div>
               <p className="px-3 pt-1 text-[10px] text-slate-400">Modul CMS akan diaktifkan bertahap.</p>
@@ -338,6 +339,7 @@ export function HospitalAdminDashboard() {
                 </section>
               </>
             )}
+            {view === 'profile' && <HospitalProfileEditor hospitalId={hospitalId} hospitalName={hospital?.name ?? ''} />}
             {view === 'members' && (
               <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
