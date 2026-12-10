@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { CheckCircle2, LoaderCircle, Pencil, Plus, Save, Trash2, X } from 'lucide-react'
+import { LoaderCircle, Pencil, Plus, Save, Trash2, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 
 type ContentKind = 'service' | 'facility'
@@ -66,7 +66,9 @@ export function HospitalServicesFacilitiesManager({ hospitalId }: { hospitalId: 
   }, [hospitalId])
 
   useEffect(() => {
-    void loadItems()
+    // Defer the initial fetch to a microtask so state updates happen outside
+    // the synchronous effect body, as required by React's effect guidance.
+    void Promise.resolve().then(() => loadItems())
   }, [loadItems])
 
   const items = kind === 'service' ? services : facilities
