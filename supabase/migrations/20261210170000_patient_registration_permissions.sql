@@ -49,6 +49,7 @@ create policy hospital_member_permissions_insert_admin
   for insert to authenticated
   with check (
     public.is_hospital_admin(hospital_id)
+    and granted_by = (select auth.uid())
     and user_id <> (select auth.uid())
     and permission_code not in ('clinical.records.read', 'clinical.records.write')
     and exists (
@@ -120,7 +121,10 @@ grant update (status, updated_at) on table public.patient_registrations to authe
 create policy patient_registrations_select_permission
   on public.patient_registrations
   for select to authenticated
-  using (public.has_hospital_permission(hospital_id, 'registration.read'));
+  using (
+    public.has_hospital_permission(hospital_id, 'registration.read')
+    or public.has_hospital_permission(hospital_id, 'registration.manage')
+  );
 
 create policy patient_registrations_update_permission
   on public.patient_registrations
