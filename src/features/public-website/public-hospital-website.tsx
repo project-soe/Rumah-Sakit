@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowRight, MapPin, Menu, Phone, Stethoscope, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { PatientRegistrationPage, type RegistrationConfig } from '@/features/public-website/patient-registration-page'
 
 type Hospital = { id: string; name: string; slug: string; status: string }
 type Profile = { display_name: string | null; tagline: string | null; description: string | null; history: string | null; vision: string | null; mission: string | null; accreditation: string | null; established_year: number | null; logo_path: string | null; main_photo_path: string | null }
@@ -48,6 +49,8 @@ export function PublicHospitalWebsite({ path }: { path: string }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [registrationConfig, setRegistrationConfig] = useState<RegistrationConfig | null>(null)
+  const [registrationConfigLoading, setRegistrationConfigLoading] = useState(true)
   const page = data ? getPagePath(path, data.hospital.slug) : '/'
 
   useEffect(() => {
@@ -90,9 +93,27 @@ export function PublicHospitalWebsite({ path }: { path: string }) {
   }, [slug])
 
   useEffect(() => {
+    let active = true
+    void Promise.resolve().then(async () => {
+      const { data: config, error: configError } = await supabase.functions.invoke('patient-registration', {
+        body: { action: 'config', slug },
+      })
+      if (!active) return
+      setRegistrationConfig(!configError && config?.enabled ? config as RegistrationConfig : null)
+      setRegistrationConfigLoading(false)
+    }).catch(() => {
+      if (active) {
+        setRegistrationConfig(null)
+        setRegistrationConfigLoading(false)
+      }
+    })
+    return () => { active = false }
+  }, [slug])
+
+  useEffect(() => {
     if (!data) return
     const title = data.seo?.meta_title || data.profile?.display_name || data.hospital.name
-    document.title = page === '/' ? title : `${page === '/berita' ? 'Berita' : page.slice(1).replaceAll('/', ' · ')} | ${title}`
+    document.title = page === '/' ? title : `${page === '/daftar' ? 'Pendaftaran Online' : page === '/berita' ? 'Berita' : page.slice(1).replaceAll('/', ' · ')} | ${title}`
     const description = data.seo?.meta_description || data.profile?.tagline || data.profile?.description || `Informasi resmi ${title}`
     let meta = document.querySelector('meta[name="description"]')
     if (!meta) { meta = document.createElement('meta'); meta.setAttribute('name', 'description'); document.head.append(meta) }
@@ -123,7 +144,10 @@ export function PublicHospitalWebsite({ path }: { path: string }) {
 
   const theme = data.theme ?? fallbackTheme
   const title = data.profile?.display_name || data.hospital.name
-  const nav = data.nav.length ? data.nav.map((item) => ({ label: item.label, href: item.link_type === 'external' ? item.url : `/${slug}${item.url === '/' ? '' : item.url.startsWith('/') ? item.url : '/' + item.url}`, external: item.link_type === 'external', newTab: item.open_in_new_tab })) : pageLinks.map((item) => ({ label: item.label, href: `/${slug}${item.path}`, external: false, newTab: false }))
+  const baseNav = data.nav.length ? data.nav.map((item) => ({ label: item.label, href: item.link_type === 'external' ? item.url : `/${slug}${item.url === '/' ? '' : item.url.startsWith('/') ? item.url : '/' + item.url}`, external: item.link_type === 'external', newTab: item.open_in_new_tab })) : pageLinks.map((item) => ({ label: item.label, href: `/${slug}${item.path}`, external: false, newTab: false }))
+  const nav = registrationConfig?.enabled
+    ? [...baseNav, { label: 'Daftar Online', href: `/${slug}/daftar`, external: false, newTab: false }]
+    : baseNav
   const container = theme.layout === 'compact' ? 'max-w-5xl' : theme.layout === 'wide' ? 'max-w-7xl' : 'max-w-6xl'
   const radius = radiusClass(theme.border_radius)
   const visibleSection = (type: string) => data.sections.find((section) => section.section_type === type)
@@ -149,8 +173,9 @@ export function PublicHospitalWebsite({ path }: { path: string }) {
       {page.startsWith('/berita/') && <article className={`mx-auto ${container} px-5 py-16`}>{selectedNews ? <><a href={`/${slug}/berita`} className="text-sm font-semibold text-[var(--site-primary)]">← Semua berita</a><SafeImage path={selectedNews.thumbnail_path} alt={selectedNews.title} className="mt-6 max-h-[440px] w-full rounded-3xl object-cover" /><p className="mt-8 text-sm text-slate-500">{dateLabel(selectedNews.published_at)}{selectedNews.author_name ? ` · ${selectedNews.author_name}` : ''}</p><h1 className="mt-3 text-4xl font-bold leading-tight text-[var(--site-secondary)]">{selectedNews.title}</h1><div className="mt-8 max-w-4xl whitespace-pre-line text-base leading-8 text-slate-700">{selectedNews.content || selectedNews.excerpt}</div></> : <p>Berita tidak ditemukan.</p>}</article>}
       {page === '/galeri' && <section className={`mx-auto ${container} px-5 py-16`}><h1 className="mb-8 text-4xl font-bold text-[var(--site-secondary)]">Galeri rumah sakit</h1>{data.albums.length ? renderCards(data.albums, (album) => <a href={`/${slug}/galeri/${album.slug}`} className={`block overflow-hidden border border-slate-200 ${radius}`}><SafeImage path={album.cover_path} alt={album.title} className="h-52 w-full object-cover" /><div className="p-5"><h2 className="font-bold">{album.title}</h2><p className="mt-2 text-sm text-slate-600">{album.description}</p></div></a>) : renderCards(data.gallery.filter((image) => image.album_id === null), (image) => <figure className={`overflow-hidden border border-slate-200 ${radius}`}><SafeImage path={image.image_path} alt={image.alt_text || image.caption || title} className="h-56 w-full object-cover" />{image.caption && <figcaption className="p-3 text-sm text-slate-600">{image.caption}</figcaption>}</figure>)}</section>}
       {page.startsWith('/galeri/') && <section className={`mx-auto ${container} px-5 py-16`}>{selectedAlbum ? <><a href={`/${slug}/galeri`} className="text-sm font-semibold text-[var(--site-primary)]">← Semua album</a><h1 className="mb-8 mt-4 text-4xl font-bold">{selectedAlbum.title}</h1>{renderCards(data.gallery.filter((image) => image.album_id === selectedAlbum.id), (image) => <figure className={`overflow-hidden border border-slate-200 ${radius}`}><SafeImage path={image.image_path} alt={image.alt_text || image.caption || selectedAlbum.title} className="h-56 w-full object-cover" />{image.caption && <figcaption className="p-3 text-sm text-slate-600">{image.caption}</figcaption>}</figure>)}</> : <p>Album tidak ditemukan.</p>}</section>}
+      {page === '/daftar' && <PatientRegistrationPage slug={slug} config={registrationConfig} loading={registrationConfigLoading} />}
       {page === '/kontak' && <section className={`mx-auto ${container} px-5 py-16`}><h1 className="mb-8 text-4xl font-bold text-[var(--site-secondary)]">Hubungi kami</h1><div className="grid gap-8 md:grid-cols-2"><div className="space-y-5">{data.contact?.address && <p className="flex gap-3 leading-7"><MapPin className="mt-1 size-5 shrink-0 text-[var(--site-primary)]" />{[data.contact.address, data.contact.city, data.contact.province, data.contact.postal_code].filter(Boolean).join(', ')}</p>}{data.contact?.phone && <p className="flex gap-3"><Phone className="size-5 text-[var(--site-primary)]" /><a href={`tel:${data.contact.phone}`}>{data.contact.phone}</a></p>}{data.contact?.email && <p>{data.contact.email}</p>}{data.contact?.emergency_phone && <p className="font-semibold text-rose-700">IGD: {data.contact.emergency_phone}</p>}{data.contact?.google_maps_url && /^https:\/\//.test(data.contact.google_maps_url) && <a href={data.contact.google_maps_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-[var(--site-primary)] px-4 py-3 text-sm font-semibold text-white">Lihat lokasi di peta <ArrowRight className="size-4" /></a>}</div><div className="rounded-2xl bg-slate-50 p-6"><h2 className="text-xl font-bold">Informasi kontak</h2><p className="mt-3 text-sm leading-7 text-slate-600">{data.profile?.tagline || title}</p>{data.contact?.whatsapp && <a href={`https://wa.me/${data.contact.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white">Hubungi WhatsApp</a>}</div></div></section>}
-      {!['/', '/profil', '/layanan', '/dokter', '/berita', '/galeri', '/kontak'].includes(page) && !page.startsWith('/berita/') && !page.startsWith('/galeri/') && <section className="mx-auto max-w-3xl px-5 py-24 text-center"><h1 className="text-3xl font-bold">Halaman tidak ditemukan</h1><a href={`/${slug}`} className="mt-5 inline-block text-[var(--site-primary)]">Kembali ke beranda</a></section>}
+      {!['/', '/profil', '/layanan', '/dokter', '/berita', '/galeri', '/kontak', '/daftar'].includes(page) && !page.startsWith('/berita/') && !page.startsWith('/galeri/') && <section className="mx-auto max-w-3xl px-5 py-24 text-center"><h1 className="text-3xl font-bold">Halaman tidak ditemukan</h1><a href={`/${slug}`} className="mt-5 inline-block text-[var(--site-primary)]">Kembali ke beranda</a></section>}
     </main>
 
     <footer className="bg-[var(--site-secondary)] px-5 py-12 text-white"><div className={`mx-auto grid ${container} gap-10 md:grid-cols-3`}><div><h2 className="text-xl font-bold">{title}</h2><p className="mt-3 text-sm leading-7 text-white/70">{data.profile?.tagline || data.profile?.description || 'Pelayanan kesehatan profesional dan terpercaya.'}</p></div><div><h3 className="font-semibold">Informasi</h3><p className="mt-3 text-sm leading-7 text-white/70">{data.contact?.address || 'Alamat belum tersedia'}{data.contact?.city ? `, ${data.contact.city}` : ''}</p>{data.contact?.phone && <p className="mt-2 text-sm text-white/80">{data.contact.phone}</p>}</div><div><h3 className="font-semibold">Navigasi</h3><div className="mt-3 grid grid-cols-2 gap-2">{pageLinks.slice(0, 6).map((item) => <a key={item.path} href={`/${slug}${item.path}`} className="text-sm text-white/70 hover:text-white">{item.label}</a>)}</div></div></div><div className={`mx-auto mt-10 flex ${container} items-center justify-between border-t border-white/15 pt-5 text-xs text-white/50`}><span>© {new Date().getFullYear()} {title}</span><span>Website resmi rumah sakit</span></div></footer>
