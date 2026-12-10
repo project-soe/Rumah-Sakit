@@ -9,14 +9,13 @@ type Theme = { primary_color: string; secondary_color: string; accent_color: str
 type Section = { id: string; section_type: string; title: string | null; subtitle: string | null; content: Record<string, unknown>; is_active: boolean; status: string; sort_order: number }
 type Service = { id: string; slug: string; name: string; description: string | null; photo_path: string | null; schedule_info: string | null }
 type Doctor = { id: string; slug: string; full_name: string; academic_title: string | null; specialization: string | null; bio: string | null; photo_path: string | null; department_id: string | null }
-type Department = { id: string; name: string; description: string | null }
 type News = { id: string; slug: string; title: string; excerpt: string | null; content: string | null; thumbnail_path: string | null; author_name: string | null; published_at: string | null }
 type Album = { id: string; slug: string; title: string; description: string | null; cover_path: string | null }
 type GalleryImage = { id: string; album_id: string | null; image_path: string; alt_text: string | null; caption: string | null }
 type Facility = { id: string; name: string; description: string | null; photo_path: string | null; location: string | null }
 type Seo = { meta_title: string | null; meta_description: string | null; og_image_path: string | null; canonical_base_url: string | null; robots_index: boolean; robots_follow: boolean; sitemap_enabled: boolean }
 type NavItem = { id: string; label: string; link_type: string; url: string; open_in_new_tab: boolean; sort_order: number }
-type SiteData = { hospital: Hospital; profile: Profile | null; contact: Contact | null; theme: Theme | null; sections: Section[]; services: Service[]; doctors: Doctor[]; departments: Department[]; news: News[]; albums: Album[]; gallery: GalleryImage[]; facilities: Facility[]; nav: NavItem[]; seo: Seo | null }
+type SiteData = { hospital: Hospital; profile: Profile | null; contact: Contact | null; theme: Theme | null; sections: Section[]; services: Service[]; doctors: Doctor[]; news: News[]; albums: Album[]; gallery: GalleryImage[]; facilities: Facility[]; nav: NavItem[]; seo: Seo | null }
 
 const fallbackTheme: Theme = { primary_color: '#0B63CE', secondary_color: '#0B1F3A', accent_color: '#06B6D4', font_heading: 'Noto Sans', font_body: 'Noto Sans', border_radius: 'lg', layout: 'default', color_mode: 'light' }
 const pageLinks = [{ label: 'Beranda', path: '' }, { label: 'Profil', path: '/profil' }, { label: 'Layanan', path: '/layanan' }, { label: 'Dokter', path: '/dokter' }, { label: 'Berita', path: '/berita' }, { label: 'Galeri', path: '/galeri' }, { label: 'Kontak', path: '/kontak' }]
@@ -29,7 +28,7 @@ function publicImage(path: string | null | undefined) {
 }
 
 function getPagePath(path: string, slug: string) {
-  const normalized = path.replace(/\\/+$/, '') || '/'
+  const normalized = path.replace(/\/+$/, '') || '/'
   const prefix = `/${slug}`
   return normalized === prefix ? '/' : normalized.startsWith(prefix + '/') ? normalized.slice(prefix.length) : '/'
 }
@@ -59,14 +58,13 @@ export function PublicHospitalWebsite({ path }: { path: string }) {
       const { data: hospital, error: hospitalError } = await supabase.from('hospitals').select('id,name,slug,status').eq('slug', slug).eq('status', 'active').is('deleted_at', null).maybeSingle()
       if (hospitalError || !hospital) { if (active) { setError('Website rumah sakit tidak ditemukan atau sedang tidak tersedia.'); setLoading(false) } return }
       const id = hospital.id
-      const [profile, contact, theme, sections, services, doctors, departments, news, albums, gallery, facilities, menus, seoResult] = await Promise.all([
+      const [profile, contact, theme, sections, services, doctors, news, albums, gallery, facilities, menus, seoResult] = await Promise.all([
         supabase.from('hospital_profiles').select('display_name,tagline,description,history,vision,mission,accreditation,established_year,logo_path,main_photo_path').eq('hospital_id', id).maybeSingle(),
         supabase.from('hospital_contacts').select('address,city,province,postal_code,phone,whatsapp,email,google_maps_url,emergency_phone,emergency_info,social_links').eq('hospital_id', id).maybeSingle(),
         supabase.from('hospital_themes').select('primary_color,secondary_color,accent_color,font_heading,font_body,border_radius,layout,color_mode').eq('hospital_id', id).maybeSingle(),
         supabase.from('homepage_sections').select('id,section_type,title,subtitle,content,is_active,status,sort_order').eq('hospital_id', id).eq('is_active', true).eq('status', 'published').order('sort_order'),
         supabase.from('hospital_services').select('id,slug,name,description,photo_path,schedule_info').eq('hospital_id', id).eq('status', 'published').is('deleted_at', null).order('sort_order').limit(12),
         supabase.from('doctors').select('id,slug,full_name,academic_title,specialization,bio,photo_path,department_id').eq('hospital_id', id).eq('is_active', true).is('deleted_at', null).order('sort_order').limit(12),
-        supabase.from('departments').select('id,name,description').eq('hospital_id', id).eq('is_active', true).is('deleted_at', null).order('sort_order'),
         supabase.from('news').select('id,slug,title,excerpt,content,thumbnail_path,author_name,published_at').eq('hospital_id', id).eq('status', 'published').is('deleted_at', null).order('published_at', { ascending: false }).limit(12),
         supabase.from('gallery_albums').select('id,slug,title,description,cover_path').eq('hospital_id', id).eq('status', 'published').is('deleted_at', null).order('sort_order').limit(12),
         supabase.from('gallery_images').select('id,album_id,image_path,alt_text,caption').eq('hospital_id', id).eq('status', 'published').is('deleted_at', null).order('sort_order').limit(30),
@@ -80,7 +78,7 @@ export function PublicHospitalWebsite({ path }: { path: string }) {
         navRows = (navResult.data ?? []) as NavItem[]
       }
       if (active) {
-        setData({ hospital: hospital as Hospital, profile: profile.data as Profile | null, contact: contact.data as Contact | null, theme: theme.data as Theme | null, sections: (sections.data ?? []) as Section[], services: (services.data ?? []) as Service[], doctors: (doctors.data ?? []) as Doctor[], departments: (departments.data ?? []) as Department[], news: (news.data ?? []) as News[], albums: (albums.data ?? []) as Album[], gallery: (gallery.data ?? []) as GalleryImage[], facilities: (facilities.data ?? []) as Facility[], nav: navRows, seo: seoResult.data as Seo | null })
+        setData({ hospital: hospital as Hospital, profile: profile.data as Profile | null, contact: contact.data as Contact | null, theme: theme.data as Theme | null, sections: (sections.data ?? []) as Section[], services: (services.data ?? []) as Service[], doctors: (doctors.data ?? []) as Doctor[], news: (news.data ?? []) as News[], albums: (albums.data ?? []) as Album[], gallery: (gallery.data ?? []) as GalleryImage[], facilities: (facilities.data ?? []) as Facility[], nav: navRows, seo: seoResult.data as Seo | null })
         setLoading(false)
       }
     }).catch((cause: unknown) => {
@@ -105,7 +103,7 @@ export function PublicHospitalWebsite({ path }: { path: string }) {
     if (data.seo?.canonical_base_url) {
       const canonical = document.querySelector('link[rel="canonical"]') || document.createElement('link')
       canonical.setAttribute('rel', 'canonical')
-      canonical.setAttribute('href', `${data.seo.canonical_base_url.replace(/\\/$/, '')}${page === '/' ? '' : page}`)
+      canonical.setAttribute('href', `${data.seo.canonical_base_url.replace(/\/$/, '')}${page === '/' ? '' : page}`)
       if (!canonical.parentElement) document.head.append(canonical)
     }
     if (data.seo?.og_image_path) {
