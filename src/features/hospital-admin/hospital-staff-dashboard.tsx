@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { LogOut, RefreshCw, Search, ShieldCheck } from 'lucide-react'
 import { navigate } from '@/app/router/navigation'
 import { useAuth } from '@/features/auth/use-auth'
+import { StaffPatientDirectory } from '@/features/hospital-admin/staff-patient-directory'
 import { supabase } from '@/lib/supabase'
 
 type RegistrationStatus = 'submitted' | 'reviewed' | 'scheduled' | 'cancelled'
@@ -186,6 +187,8 @@ export function HospitalStaffDashboard() {
         <div className="flex items-start gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm leading-6 text-sky-900"><ShieldCheck className="mt-0.5 size-5 shrink-0" /><p>Akses ini hanya mencakup pendaftaran non-klinis. Riwayat penyakit, diagnosis, resep, dan rekam medis tidak ditampilkan di workspace ini.</p></div>
         {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
         {notice && <p role="status" className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">{notice}</p>}
+
+        <StaffPatientDirectory hospitalId={hospitalId} permissions={permissions} />
 
         {!loading && !canRead ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-8 text-center"><ShieldCheck className="mx-auto size-9 text-slate-300" /><h3 className="mt-3 font-semibold text-slate-900">Izin pendaftaran belum diberikan</h3><p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">Hubungi Hospital Admin rumah sakit ini untuk meminta izin Lihat Pendaftaran atau Kelola Pendaftaran. Keanggotaan staf saja tidak otomatis membuka data pasien.</p></section>
