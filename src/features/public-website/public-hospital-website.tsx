@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, CalendarDays, Clock3, Facebook, Instagram, MapPin, Menu, Phone, Stethoscope, X } from 'lucide-react'
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { ArrowRight, MapPin, Menu, Phone, Stethoscope, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 
 type Hospital = { id: string; name: string; slug: string; status: string }
@@ -19,7 +19,6 @@ type SiteData = { hospital: Hospital; profile: Profile | null; contact: Contact 
 
 const fallbackTheme: Theme = { primary_color: '#0B63CE', secondary_color: '#0B1F3A', accent_color: '#06B6D4', font_heading: 'Noto Sans', font_body: 'Noto Sans', border_radius: 'lg', layout: 'default', color_mode: 'light' }
 const pageLinks = [{ label: 'Beranda', path: '' }, { label: 'Profil', path: '/profil' }, { label: 'Layanan', path: '/layanan' }, { label: 'Dokter', path: '/dokter' }, { label: 'Berita', path: '/berita' }, { label: 'Galeri', path: '/galeri' }, { label: 'Kontak', path: '/kontak' }]
-const textValue = (value: unknown) => typeof value === 'string' ? value : ''
 const dateLabel = (value: string | null) => value ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value)) : ''
 const radiusClass = (value: string) => ({ none: 'rounded-none', sm: 'rounded-md', md: 'rounded-lg', lg: 'rounded-2xl', xl: 'rounded-3xl' }[value] ?? 'rounded-2xl')
 
@@ -48,8 +47,6 @@ export function PublicHospitalWebsite({ path }: { path: string }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [selectedNews, setSelectedNews] = useState<News | null>(null)
-  const [selectedAlbum, setSelectedAlbum] = useState<Album | null>(null)
   const page = data ? getPagePath(path, data.hospital.slug) : '/'
 
   useEffect(() => {
@@ -100,17 +97,8 @@ export function PublicHospitalWebsite({ path }: { path: string }) {
     meta.setAttribute('content', description.slice(0, 320))
   }, [data, page])
 
-  useEffect(() => {
-    if (!data || !page.startsWith('/berita/')) { setSelectedNews(null); return }
-    const newsSlug = page.split('/')[2]
-    setSelectedNews(data.news.find((item) => item.slug === newsSlug) ?? null)
-  }, [data, page])
-
-  useEffect(() => {
-    if (!data || !page.startsWith('/galeri/')) { setSelectedAlbum(null); return }
-    const albumSlug = page.split('/')[2]
-    setSelectedAlbum(data.albums.find((item) => item.slug === albumSlug) ?? null)
-  }, [data, page])
+  const selectedNews = useMemo(() => page.startsWith('/berita/') ? data?.news.find((item) => item.slug === page.split('/')[2]) ?? null : null, [data, page])
+  const selectedAlbum = useMemo(() => page.startsWith('/galeri/') ? data?.albums.find((item) => item.slug === page.split('/')[2]) ?? null : null, [data, page])
 
   if (loading) return <main className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500"><span className="mr-3 size-5 animate-spin rounded-full border-2 border-slate-300 border-t-teal-700" /> Memuat website rumah sakit...</main>
   if (error || !data) return <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6"><section className="max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center"><h1 className="text-2xl font-bold text-slate-900">Website tidak tersedia</h1><p className="mt-3 text-sm leading-6 text-slate-600">{error || 'Rumah sakit tidak ditemukan.'}</p><a href="/" className="mt-6 inline-block rounded-lg bg-[#123b46] px-5 py-3 text-sm font-semibold text-white">Ke halaman utama</a></section></main>
@@ -122,9 +110,9 @@ export function PublicHospitalWebsite({ path }: { path: string }) {
   const radius = radiusClass(theme.border_radius)
   const visibleSection = (type: string) => data.sections.find((section) => section.section_type === type)
   const sectionContent = (type: string) => visibleSection(type)?.content ?? {}
-  const renderCards = <T extends { id: string }>(rows: T[], renderer: (item: T) => React.ReactNode) => <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{rows.map((item) => <div key={item.id}>{renderer(item)}</div>)}</div>
+  const renderCards = <T extends { id: string }>(rows: T[], renderer: (item: T) => ReactNode) => <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{rows.map((item) => <div key={item.id}>{renderer(item)}</div>)}</div>
 
-  return <div className="min-h-screen bg-white text-slate-800" style={{ '--site-primary': theme.primary_color, '--site-secondary': theme.secondary_color, '--site-accent': theme.accent_color, fontFamily: theme.font_body || 'Noto Sans', '--site-radius': radius } as React.CSSProperties}>
+  return <div className="min-h-screen bg-white text-slate-800" style={{ '--site-primary': theme.primary_color, '--site-secondary': theme.secondary_color, '--site-accent': theme.accent_color, fontFamily: theme.font_body || 'Noto Sans', '--site-radius': radius } as CSSProperties}>
     <div className="bg-[var(--site-secondary)] px-5 py-2 text-xs text-white/90"><div className={`mx-auto flex ${container} flex-wrap items-center justify-between gap-2`}><span>{data.contact?.city || 'Informasi resmi rumah sakit'}{data.contact?.province ? `, ${data.contact.province}` : ''}</span>{data.contact?.emergency_phone && <a href={`tel:${data.contact.emergency_phone}`} className="inline-flex items-center gap-2"><Phone className="size-3.5" /> IGD {data.contact.emergency_phone}</a>}</div></div>
     <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/95 backdrop-blur"><div className={`mx-auto flex ${container} items-center justify-between gap-5 px-5 py-4`}><a href={`/${slug}`} className="flex min-w-0 items-center gap-3">{data.profile?.logo_path ? <SafeImage path={data.profile.logo_path} alt={title} className="size-12 rounded-xl object-contain" /> : <span className="flex size-12 items-center justify-center rounded-xl bg-[var(--site-primary)] text-white"><Stethoscope className="size-6" /></span>}<span className="min-w-0"><strong className="block truncate text-base text-[var(--site-secondary)]" style={{ fontFamily: theme.font_heading || 'Noto Sans' }}>{title}</strong><small className="block truncate text-xs text-slate-500">{data.profile?.tagline || 'Melayani dengan sepenuh hati'}</small></span></a><nav className="hidden items-center gap-5 lg:flex">{nav.map((item) => <a key={item.label} href={item.href} target={item.newTab ? '_blank' : undefined} rel={item.newTab ? 'noopener noreferrer' : undefined} className="text-sm font-medium text-slate-600 transition hover:text-[var(--site-primary)]">{item.label}</a>)}</nav><button type="button" onClick={() => setMobileOpen((v) => !v)} aria-label={mobileOpen ? 'Tutup navigasi' : 'Buka navigasi'} className="rounded-lg border border-slate-200 p-2 lg:hidden">{mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}</button></div>{mobileOpen && <nav className="grid gap-1 border-t border-slate-100 bg-white p-4 lg:hidden">{nav.map((item) => <a key={item.label} href={item.href} target={item.newTab ? '_blank' : undefined} rel={item.newTab ? 'noopener noreferrer' : undefined} onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">{item.label}</a>)}</nav>}</header>
 
