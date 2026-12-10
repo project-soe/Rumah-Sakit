@@ -41,6 +41,7 @@ export function HospitalStaffDashboard() {
   const staffMemberships = useMemo(() => memberships.filter((item) => item.role === 'hospital_staff'), [memberships])
   const [selectedHospitalId, setSelectedHospitalId] = useState('')
   const hospitalId = selectedHospitalId || staffMemberships[0]?.hospitalId || ''
+  const userId = session?.user.id
   const [hospitalOptions, setHospitalOptions] = useState<HospitalOption[]>([])
   const [permissions, setPermissions] = useState<string[]>([])
   const [registrations, setRegistrations] = useState<RegistrationItem[]>([])
@@ -63,7 +64,7 @@ export function HospitalStaffDashboard() {
   }, [staffMemberships])
 
   const loadData = useCallback(async () => {
-    if (!hospitalId || !session?.user.id) {
+    if (!hospitalId || !userId) {
       setPermissions([])
       setRegistrations([])
       setLoading(false)
@@ -76,7 +77,7 @@ export function HospitalStaffDashboard() {
       .from('hospital_member_permissions')
       .select('permission_code')
       .eq('hospital_id', hospitalId)
-      .eq('user_id', session.user.id)
+      .eq('user_id', userId)
 
     if (permissionResult.error) {
       setError('Izin akses tidak dapat diperiksa. Silakan hubungi Hospital Admin.')
@@ -126,7 +127,7 @@ export function HospitalStaffDashboard() {
       doctor_name: row.doctor_id ? doctors.get(row.doctor_id) ?? 'Dokter tidak tersedia' : 'Belum dipilih',
     })))
     setLoading(false)
-  }, [hospitalId, session?.user.id, search, statusFilter])
+  }, [hospitalId, userId, search, statusFilter])
 
   useEffect(() => {
     const timer = window.setTimeout(() => void loadData(), 0)
