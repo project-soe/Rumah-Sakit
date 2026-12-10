@@ -6,6 +6,7 @@ import { LoginPage, ResetPasswordPage } from '@/features/auth/login-page'
 import { navigate } from '@/app/router/navigation'
 import { SuperadminDashboard } from '@/features/superadmin/superadmin-dashboard'
 import { HospitalAdminDashboard } from '@/features/hospital-admin/hospital-admin-dashboard'
+import { HospitalStaffDashboard } from '@/features/hospital-admin/hospital-staff-dashboard'
 import { AcceptInvitationPage } from '@/features/auth/accept-invitation-page'
 import { PublicSiteEntry } from '@/features/public-website/public-hospital-website'
 
@@ -39,7 +40,7 @@ function NoAccessPage() {
   )
 }
 
-const authPaths = ['/login', '/dashboard', '/superadmin', '/no-access', '/reset-password', '/accept-invitation']
+const authPaths = ['/login', '/dashboard', '/staff', '/superadmin', '/no-access', '/reset-password', '/accept-invitation']
 
 function AppRoutes() {
   const { session, loading, accessLoading, isSuperadmin, memberships } = useAuth()
@@ -55,14 +56,18 @@ function AppRoutes() {
     if (path === '/' || !authPaths.includes(path)) return
     if (path === '/accept-invitation') return
     if (loading || accessLoading) return
-    const hasAccess = isSuperadmin || memberships.some((membership) => membership.role === 'hospital_admin')
+    const hasAdminAccess = memberships.some((membership) => membership.role === 'hospital_admin')
+    const hasStaffAccess = memberships.some((membership) => membership.role === 'hospital_staff')
+    const hasAccess = isSuperadmin || hasAdminAccess || hasStaffAccess
+    const defaultPath = isSuperadmin ? '/superadmin' : hasAdminAccess ? '/dashboard' : hasStaffAccess ? '/staff' : '/no-access'
     if (!session && path !== '/login') navigate('/login', true)
-    else if (session && path === '/login') navigate(isSuperadmin ? '/superadmin' : hasAccess ? '/dashboard' : '/no-access', true)
+    else if (session && path === '/login') navigate(defaultPath, true)
     else if (session && path === '/dashboard' && isSuperadmin) navigate('/superadmin', true)
-    else if (session && path === '/superadmin' && !isSuperadmin) navigate(hasAccess ? '/dashboard' : '/no-access', true)
+    else if (session && path === '/dashboard' && !hasAdminAccess && hasStaffAccess) navigate('/staff', true)
+    else if (session && path === '/staff' && !hasStaffAccess) navigate(defaultPath, true)
+    else if (session && path === '/superadmin' && !isSuperadmin) navigate(defaultPath, true)
     else if (session && path !== '/reset-password' && !hasAccess && path !== '/no-access') navigate('/no-access', true)
-    else if (session && path === '/no-access' && hasAccess) navigate(isSuperadmin ? '/superadmin' : '/dashboard', true)
-    else if (!['/login', '/dashboard', '/superadmin', '/no-access', '/reset-password', '/accept-invitation'].includes(path)) navigate(session ? (hasAccess ? (isSuperadmin ? '/superadmin' : '/dashboard') : '/no-access') : '/login', true)
+    else if (session && path === '/no-access' && hasAccess) navigate(defaultPath, true)
   }, [session, loading, accessLoading, isSuperadmin, memberships, path])
 
   if (loading || (session && accessLoading)) return <LoadingScreen />
@@ -71,6 +76,7 @@ function AppRoutes() {
   if (path === '/' || !authPaths.includes(path)) return <PublicSiteEntry path={path} />
   if (!session) return <LoginPage />
   if (path === '/no-access') return <NoAccessPage />
+  if (path === '/staff') return <HospitalStaffDashboard />
   return path === '/superadmin' ? <SuperadminDashboard /> : <HospitalAdminDashboard />
 }
 
