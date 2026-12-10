@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   Newspaper,
+  Palette,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -30,6 +31,7 @@ import { HospitalDoctorsDepartmentsManager } from '@/features/hospital-admin/hos
 import { HospitalDoctorSchedulesCredentials } from '@/features/hospital-admin/hospital-doctor-schedules-credentials'
 import { HospitalMediaLibrary } from '@/features/hospital-admin/hospital-media-library'
 import { HospitalNewsGalleryManager } from '@/features/hospital-admin/hospital-news-gallery-manager'
+import { HospitalSiteCustomization } from '@/features/hospital-admin/hospital-site-customization'
 
 type Hospital = {
   id: string
@@ -63,7 +65,7 @@ type Usage = {
   storage_bytes: { used: number; limit: number | null }
 }
 
-type View = 'overview' | 'members' | 'invitations' | 'profile' | 'contacts' | 'services' | 'doctors' | 'doctor-operations' | 'media' | 'news-gallery'
+type View = 'overview' | 'members' | 'invitations' | 'profile' | 'contacts' | 'services' | 'doctors' | 'doctor-operations' | 'media' | 'news-gallery' | 'site-customization'
 
 const dateFormatter = new Intl.DateTimeFormat('id-ID', {
   day: '2-digit',
@@ -281,6 +283,7 @@ export function HospitalAdminDashboard() {
               <button onClick={() => { setView("doctor-operations"); setMobileMenuOpen(false) }} aria-current={view === "doctor-operations" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><CalendarDays className="size-[17px]" /> Jadwal & kredensial</button>
               <button onClick={() => { setView("media"); setMobileMenuOpen(false) }} aria-current={view === "media" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><Images className="size-[17px]" /> Media Library</button>
               <button onClick={() => { setView("news-gallery"); setMobileMenuOpen(false) }} aria-current={view === "news-gallery" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><Newspaper className="size-[17px]" /> Berita & galeri</button>
+              <button onClick={() => { setView("site-customization"); setMobileMenuOpen(false) }} aria-current={view === "site-customization" ? "page" : undefined} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"><Palette className="size-[17px]" /> Tampilan & SEO</button>
             </div>
           </div>
           <div className="mt-auto border-t border-slate-100 p-4">
@@ -356,6 +359,7 @@ export function HospitalAdminDashboard() {
             {view === 'doctor-operations' && <HospitalDoctorSchedulesCredentials hospitalId={hospitalId} />}
             {view === 'media' && <HospitalMediaLibrary hospitalId={hospitalId} />}
             {view === 'news-gallery' && <HospitalNewsGalleryManager hospitalId={hospitalId} />}
+            {view === 'site-customization' && <HospitalSiteCustomization hospitalId={hospitalId} />}
             {view === 'members' && (
               <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
