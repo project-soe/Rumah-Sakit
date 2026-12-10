@@ -24,6 +24,7 @@ export function HospitalNewsGalleryManager({ hospitalId }: { hospitalId: string 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [editingNews, setEditingNews] = useState<string | null>(null)
+  const [newsFormOpen, setNewsFormOpen] = useState(false)
   const [newsForm, setNewsForm] = useState(emptyNews)
   const [categoryName, setCategoryName] = useState('')
   const [editingCategory, setEditingCategory] = useState<string | null>(null)
@@ -65,9 +66,10 @@ export function HospitalNewsGalleryManager({ hospitalId }: { hospitalId: string 
 
   function editNews(item: NewsItem) {
     setEditingNews(item.id)
+    setNewsFormOpen(true)
     setNewsForm({ title: item.title, slug: item.slug, category_id: item.category_id ?? '', excerpt: item.excerpt ?? '', content: item.content ?? '', thumbnail_path: item.thumbnail_path ?? '', author_name: item.author_name ?? '', status: item.status })
   }
-  function resetNews() { setEditingNews(null); setNewsForm(emptyNews) }
+  function resetNews() { setEditingNews(null); setNewsFormOpen(false); setNewsForm(emptyNews) }
 
   async function saveNews(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -196,8 +198,8 @@ export function HospitalNewsGalleryManager({ hospitalId }: { hospitalId: string 
       {notice && <div role={notice.type === 'error' ? 'alert' : 'status'} className={`mx-5 mt-4 rounded-xl border px-4 py-3 text-sm sm:mx-6 ${notice.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-700'}`}>{notice.text}</div>}
       {loading ? <div className="flex items-center justify-center p-12 text-sm text-slate-500"><LoaderCircle className="mr-2 size-4 animate-spin" /> Memuat konten...</div> : <div className="p-5 sm:p-6">
         {tab === 'news' && <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-900">Artikel berita ({news.length})</h2><p className="text-xs text-slate-500">Berita draft tidak tampil pada website publik.</p></div><button type="button" onClick={() => { resetNews(); setNewsForm(emptyNews) }} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#123b46] px-4 text-sm font-semibold text-white"><Plus className="size-4" /> Tulis berita</button></div>
-          {(editingNews || newsForm.title || newsForm.content || newsForm.slug) && <form onSubmit={(event) => void saveNews(event)} className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-900">Artikel berita ({news.length})</h2><p className="text-xs text-slate-500">Berita draft tidak tampil pada website publik.</p></div><button type="button" onClick={() => { resetNews(); setNewsForm(emptyNews); setNewsFormOpen(true) }} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#123b46] px-4 text-sm font-semibold text-white"><Plus className="size-4" /> Tulis berita</button></div>
+          {newsFormOpen && <form onSubmit={(event) => void saveNews(event)} className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div className="flex items-center justify-between"><h3 className="font-semibold">{editingNews ? 'Ubah berita' : 'Berita baru'}</h3><button type="button" onClick={resetNews} aria-label="Tutup editor"><X className="size-4" /></button></div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="space-y-1 text-sm sm:col-span-2">Judul *<input required minLength={3} maxLength={300} value={newsForm.title} onChange={(e) => setNewsForm((v) => ({ ...v, title: e.target.value, slug: editingNews ? v.slug : slugify(e.target.value) }))} className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3" /></label>
