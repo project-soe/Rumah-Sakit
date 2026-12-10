@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { CheckCircle2, ExternalLink, Globe2, LoaderCircle, Save } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 
@@ -12,9 +12,9 @@ function normalizeSlug(value: string) {
   return value
     .toLowerCase()
     .normalize('NFKD')
-    .replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .trim()
-    .replace(/[\\s_]+/g, '-')
+    .replace(/[\s_]+/g, '-')
     .replace(/[^a-z0-9-]/g, '')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '')
@@ -42,12 +42,6 @@ export function HospitalSlugSettings({
     && normalizedSlug.length <= 63
     && !reservedSlugs.has(normalizedSlug)
   const websiteUrl = `${window.location.origin}/${savedSlug}`
-
-  useEffect(() => {
-    setSlug(currentSlug)
-    setSavedSlug(currentSlug)
-    setNotice(null)
-  }, [hospitalId, currentSlug])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -92,7 +86,7 @@ export function HospitalSlugSettings({
           <p className="mt-1 text-xs text-slate-500">Gunakan 3–63 karakter: huruf kecil a–z, angka, dan tanda hubung.</p>
           <div className="mt-2 flex overflow-hidden rounded-xl border border-slate-200 focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/10">
             <span className="flex items-center border-r border-slate-200 bg-slate-50 px-3 text-sm text-slate-500">{window.location.host}/</span>
-            <input id="hospital-slug" value={slug} onChange={(event) => setSlug(event.target.value.toLowerCase().replace(/\\s+/g, '-'))} maxLength={63} autoComplete="off" spellCheck={false} className="h-11 min-w-0 flex-1 px-3 text-sm text-slate-800 outline-none" placeholder="nama-rumah-sakit" aria-describedby="hospital-slug-hint" />
+            <input id="hospital-slug" value={slug} onChange={(event) => setSlug(event.target.value.toLowerCase().replace(/\s+/g, '-'))} maxLength={63} autoComplete="off" spellCheck={false} className="h-11 min-w-0 flex-1 px-3 text-sm text-slate-800 outline-none" placeholder="nama-rumah-sakit" aria-describedby="hospital-slug-hint" />
           </div>
           <p id="hospital-slug-hint" className="mt-2 text-xs text-slate-400">Contoh: rs-sehat-sentosa. Kata seperti admin, login, dan api tidak dapat digunakan.</p>
           {slug.trim() && !validSlug && <p className="mt-2 text-xs text-rose-600">Slug tidak valid. Gunakan 3–63 karakter, tanpa spasi atau tanda hubung di awal/akhir, dan hindari kata yang dicadangkan.</p>}
