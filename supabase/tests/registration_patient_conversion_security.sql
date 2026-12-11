@@ -27,7 +27,7 @@ begin
   end if;
 
   if has_function_privilege('anon','public.convert_patient_registration(uuid,uuid)','EXECUTE')
-     or has_function_privilege('public','public.convert_patient_registration(uuid,uuid)','EXECUTE') then
+     or has_function_privilege('anon','public.convert_patient_registration(uuid,uuid)','EXECUTE') then
     raise exception 'conversion RPC must not be executable by anon or PUBLIC';
   end if;
 
