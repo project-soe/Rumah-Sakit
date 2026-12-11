@@ -219,7 +219,189 @@ export function HospitalDoctorSchedulesCredentials({ hospitalId }: { hospitalId:
           </div>}
         </div>
       </div>
+
+      <HospitalDoctorAccountVerification hospitalId={hospitalId} />
       <p className="text-xs text-slate-500">Jadwal aktif dapat dipakai pada direktori publik. Nomor STR bersifat terbatas untuk pengelolaan internal rumah sakit; jangan menyalinnya ke konten publik.</p>
+    </section>
+  )
+}
+
+
+type VerificationDoctor = { id: string; full_name: string; academic_title: string | null }
+type VerificationStaff = { id: string; full_name: string | null }
+type VerificationAccount = {
+  doctor_id: string
+  user_id: string
+  verification_status: 'verified' | 'revoked'
+  verification_method: 'str_document_reviewed' | 'official_registry_checked'
+  verified_at: string
+}
+
+function HospitalDoctorAccountVerification({ hospitalId }: { hospitalId: string }) {
+  const [doctors, setDoctors] = useState<VerificationDoctor[]>([])
+  const [credentialDoctorIds, setCredentialDoctorIds] = useState<string[]>([])
+  const [staff, setStaff] = useState<VerificationStaff[]>([])
+  const [accounts, setAccounts] = useState<VerificationAccount[]>([])
+  const [doctorId, setDoctorId] = useState('')
+  const [userId, setUserId] = useState('')
+  const [method, setMethod] = useState<'str_document_reviewed' | 'official_registry_checked'>('str_document_reviewed')
+  const [attested, setAttested] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+
+  const loadData = useCallback(async () => {
+    if (!hospitalId) return
+    setLoading(true)
+    const [doctorResult, credentialResult, memberResult, accountResult] = await Promise.all([
+      supabase.from('doctors').select('id,full_name,academic_title').eq('hospital_id', hospitalId).eq('is_active', true).is('deleted_at', null).order('full_name'),
+      supabase.from('doctor_credentials').select('doctor_id').eq('hospital_id', hospitalId),
+      supabase.from('hospital_members').select('user_id').eq('hospital_id', hospitalId).eq('role', 'hospital_staff').eq('is_active', true),
+      supabase.from('hospital_doctor_accounts').select('doctor_id,user_id,verification_status,verification_method,verified_at').eq('hospital_id', hospitalId),
+    ])
+    if (doctorResult.error || credentialResult.error || memberResult.error || accountResult.error) {
+      setNotice({ type: 'error', text: 'Data verifikasi akun dokter gagal dimuat. Periksa kebijakan akses database.' })
+      setLoading(false)
+      return
+    }
+    const memberIds = (memberResult.data ?? []).map((item) => item.user_id)
+    const profileResult = memberIds.length
+      ? await supabase.from('profiles').select('id,full_name').in('id', memberIds).eq('is_active', true)
+      : { data: [], error: null }
+    if (profileResult.error) {
+      setNotice({ type: 'error', text: 'Daftar staf aktif gagal dimuat.' })
+      setLoading(false)
+      return
+    }
+    setDoctors((doctorResult.data ?? []) as VerificationDoctor[])
+    setCredentialDoctorIds((credentialResult.data ?? []).map((item) => item.doctor_id))
+    setStaff((profileResult.data ?? []) as VerificationStaff[])
+    setAccounts((accountResult.data ?? []) as VerificationAccount[])
+    setLoading(false)
+  }, [hospitalId])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void loadData(), 0)
+    return () => window.clearTimeout(timer)
+  }, [loadData])
+
+  const activeAccounts = accounts.filter((item) => item.verification_status === 'verified')
+  const availableDoctors = doctors.filter((doctor) =>
+    credentialDoctorIds.includes(doctor.id) &&
+    !activeAccounts.some((account) => account.doctor_id === doctor.id)
+  )
+  const availableStaff = staff.filter((member) =>
+    !accounts.some((account) => account.user_id === member.id && account.doctor_id !== doctorId)
+  )
+  const doctorName = (id: string) => {
+    const doctor = doctors.find((item) => item.id === id)
+    return doctor ? `${doctor.academic_title ? `${doctor.academic_title} ` : ''}${doctor.full_name}` : 'Dokter tidak ditemukan'
+  }
+  const staffName = (id: string) => staff.find((item) => item.id === id)?.full_name || 'Nama staf belum diatur'
+
+  async function verifyAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!doctorId || !userId || !attested || busy) return
+    setBusy(true)
+    setNotice(null)
+    const { error } = await supabase.rpc('verify_hospital_doctor_account', {
+      p_hospital_id: hospitalId,
+      p_doctor_id: doctorId,
+      p_user_id: userId,
+      p_verification_method: method,
+    })
+    setBusy(false)
+    if (error) {
+      setNotice({ type: 'error', text: error.code === '42501'
+        ? 'Verifikasi ditolak. Pastikan akun Anda Hospital Admin dan staf serta dokter masih aktif.'
+        : error.message.includes('STR')
+          ? 'Dokter belum memiliki data STR. Lengkapi kredensial terlebih dahulu.'
+          : `Verifikasi gagal: ${error.message}` })
+      return
+    }
+    setNotice({ type: 'success', text: 'Akun dokter berhasil diverifikasi dan izin klinis diberikan.' })
+    setDoctorId('')
+    setUserId('')
+    setAttested(false)
+    await loadData()
+  }
+
+  async function revokeAccount(account: VerificationAccount) {
+    if (busy || !window.confirm('Cabut verifikasi dokter dan seluruh izin klinis akun ini?')) return
+    setBusy(true)
+    setNotice(null)
+    const { error } = await supabase.rpc('revoke_hospital_doctor_account', {
+      p_hospital_id: hospitalId,
+      p_doctor_id: account.doctor_id,
+    })
+    setBusy(false)
+    if (error) {
+      setNotice({ type: 'error', text: `Pencabutan akses gagal: ${error.message}` })
+      return
+    }
+    setNotice({ type: 'success', text: 'Verifikasi dokter dan izin klinis berhasil dicabut.' })
+    await loadData()
+  }
+
+  return (
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <header className="border-b border-slate-100 p-5 sm:p-6">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700">Otorisasi tenaga medis</p>
+        <h2 className="mt-2 text-xl font-semibold text-slate-900">Verifikasi akun dokter</h2>
+        <p className="mt-1 text-sm leading-6 text-slate-500">Hubungkan akun staf aktif ke profil dokter setelah STR atau registri resmi diperiksa secara manual.</p>
+      </header>
+      <div className="grid gap-6 p-5 sm:p-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <form onSubmit={(event) => void verifyAccount(event)} className="space-y-4 rounded-xl border border-teal-100 bg-teal-50/40 p-4">
+          <h3 className="font-semibold text-slate-900">Hubungkan akun staf</h3>
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium text-slate-700">Profil dokter dengan STR *</span>
+            <select required value={doctorId} onChange={(event) => { setDoctorId(event.target.value); setUserId(''); setAttested(false) }} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm">
+              <option value="">Pilih dokter</option>
+              {availableDoctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctorName(doctor.id)}</option>)}
+            </select>
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium text-slate-700">Akun staf rumah sakit *</span>
+            <select required value={userId} onChange={(event) => { setUserId(event.target.value); setAttested(false) }} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm">
+              <option value="">Pilih staf</option>
+              {availableStaff.map((member) => <option key={member.id} value={member.id}>{member.full_name || 'Nama belum diatur'} · {member.id.slice(0, 8)}</option>)}
+            </select>
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium text-slate-700">Metode pemeriksaan *</span>
+            <select value={method} onChange={(event) => { setMethod(event.target.value as typeof method); setAttested(false) }} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm">
+              <option value="str_document_reviewed">Dokumen STR diperiksa langsung</option>
+              <option value="official_registry_checked">Registri resmi diperiksa</option>
+            </select>
+          </label>
+          <label className="flex items-start gap-2 text-xs leading-5 text-slate-600">
+            <input type="checkbox" checked={attested} onChange={(event) => setAttested(event.target.checked)} className="mt-1" />
+            Saya menyatakan identitas dokter dan kredensialnya telah diperiksa secara manual dan sesuai.
+          </label>
+          <button type="submit" disabled={busy || loading || !doctorId || !userId || !attested} className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#123b46] px-4 text-sm font-semibold text-white disabled:opacity-50">
+            {busy ? <LoaderCircle className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
+            {busy ? 'Memproses...' : 'Verifikasi dan berikan akses'}
+          </button>
+          <p className="text-xs leading-5 text-amber-800">Sistem tidak memeriksa keabsahan STR ke lembaga eksternal. Verifikasi dilakukan oleh Hospital Admin berdasarkan bukti yang diperiksa.</p>
+        </form>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-semibold text-slate-900">Akun dokter terverifikasi ({activeAccounts.length})</h3>
+            <button type="button" onClick={() => void loadData()} disabled={loading || busy} className="text-xs font-semibold text-teal-800">Perbarui</button>
+          </div>
+          {notice && <p role={notice.type === 'error' ? 'alert' : 'status'} className={`rounded-xl border px-3 py-2 text-xs ${notice.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-700'}`}>{notice.text}</p>}
+          {loading ? <p className="py-8 text-center text-sm text-slate-500">Memuat data verifikasi...</p> : activeAccounts.length === 0 ? <p className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">Belum ada akun dokter yang diverifikasi.</p> : activeAccounts.map((account) => (
+            <article key={account.doctor_id} className="flex flex-col gap-3 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="font-semibold text-slate-900">{doctorName(account.doctor_id)}</p>
+                <p className="mt-1 text-sm text-slate-600">{staffName(account.user_id)}</p>
+                <p className="mt-1 text-xs text-slate-400">{account.verification_method === 'str_document_reviewed' ? 'Dokumen STR diperiksa' : 'Registri resmi diperiksa'} · {new Date(account.verified_at).toLocaleDateString('id-ID')}</p>
+              </div>
+              <button type="button" onClick={() => void revokeAccount(account)} disabled={busy} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 disabled:opacity-50"><X className="size-3.5" /> Cabut akses</button>
+            </article>
+          ))}
+        </div>
+      </div>
     </section>
   )
 }
