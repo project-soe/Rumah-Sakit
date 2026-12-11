@@ -26,8 +26,7 @@ begin
     raise exception 'conversion audit must remain private';
   end if;
 
-  if has_function_privilege('anon','public.convert_patient_registration(uuid,uuid)','EXECUTE')
-     or has_function_privilege('anon','public.convert_patient_registration(uuid,uuid)','EXECUTE') then
+  if has_function_privilege('anon','public.convert_patient_registration(uuid,uuid)','EXECUTE') then
     raise exception 'conversion RPC must not be executable by anon or PUBLIC';
   end if;
 
