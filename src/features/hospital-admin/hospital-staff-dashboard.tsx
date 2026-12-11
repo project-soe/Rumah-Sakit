@@ -3,6 +3,7 @@ import { LogOut, RefreshCw, Search, ShieldCheck } from 'lucide-react'
 import { navigate } from '@/app/router/navigation'
 import { useAuth } from '@/features/auth/use-auth'
 import { StaffPatientDirectory } from '@/features/hospital-admin/staff-patient-directory'
+import { RegistrationPatientLinker } from '@/features/hospital-admin/registration-patient-linker'
 import { supabase } from '@/lib/supabase'
 
 type RegistrationStatus = 'submitted' | 'reviewed' | 'scheduled' | 'cancelled'
@@ -19,6 +20,7 @@ type RegistrationRow = {
   doctor_id: string | null
   requested_visit_date: string
   status: RegistrationStatus
+  patient_id: string | null
   created_at: string
 }
 type RegistrationItem = RegistrationRow & { department_name: string; doctor_name: string }
@@ -52,6 +54,8 @@ export function HospitalStaffDashboard() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busyId, setBusyId] = useState('')
+  const [activeRegistration, setActiveRegistration] = useState<RegistrationItem | null>(null)
+  const [convertedNumbers, setConvertedNumbers] = useState<Record<string, string>>({})
 
   useEffect(() => {
     let active = true
@@ -99,7 +103,7 @@ export function HospitalStaffDashboard() {
 
     let query = supabase
       .from('patient_registrations')
-      .select('id,registration_code,patient_name,birth_date,gender,phone,email,address,department_id,doctor_id,requested_visit_date,status,created_at')
+      .select('id,registration_code,patient_name,birth_date,gender,phone,email,address,department_id,doctor_id,requested_visit_date,status,patient_id,created_at')
       .eq('hospital_id', hospitalId)
       .order('created_at', { ascending: false })
       .limit(100)
@@ -137,6 +141,7 @@ export function HospitalStaffDashboard() {
 
   const canRead = permissions.includes('registration.read') || permissions.includes('registration.manage')
   const canManage = permissions.includes('registration.manage')
+  const canConvert = canManage && permissions.includes('patient.identity.manage')
   const hospitalName = hospitalOptions.find((item) => item.id === hospitalId)?.name ?? 'Workspace staf'
   const activeCount = registrations.filter((item) => item.status === 'submitted').length
 
@@ -223,11 +228,20 @@ export function HospitalStaffDashboard() {
                           <p className="sm:col-span-2"><span className="text-slate-400">Tanggal kunjungan diminta:</span> <span className="font-medium text-slate-700">{formatDate(item.requested_visit_date)}</span></p>
                         </div>
                       </div>
-                      {canManage && item.status !== 'cancelled' && item.status !== 'scheduled' && (
+                      {(canManage || canConvert || item.patient_id) && (
                         <div className="flex flex-col justify-center gap-2 border-t border-slate-100 pt-3 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
-                          <label className="text-xs font-medium text-slate-500">Perbarui status</label>
-                          {item.status === 'submitted' && <button onClick={() => void updateStatus(item, 'reviewed')} disabled={busyId === item.id} className="rounded-lg bg-[#123b46] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{busyId === item.id ? 'Menyimpan...' : 'Tandai ditinjau'}</button>}
-                          <button onClick={() => void updateStatus(item, 'cancelled')} disabled={busyId === item.id} className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50">Batalkan permintaan</button>
+                          {item.patient_id ? (
+                            <p className="rounded-lg bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800">Terhubung ke pasien{convertedNumbers[item.id] ? `: ${convertedNumbers[item.id]}` : ''}</p>
+                          ) : canConvert && item.status !== 'cancelled' ? (
+                            <button onClick={() => setActiveRegistration(item)} className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-100">Hubungkan ke data pasien</button>
+                          ) : null}
+                          {canManage && item.status !== 'cancelled' && item.status !== 'scheduled' && (
+                            <>
+                              <label className="text-xs font-medium text-slate-500">Perbarui status</label>
+                              {item.status === 'submitted' && <button onClick={() => void updateStatus(item, 'reviewed')} disabled={busyId === item.id} className="rounded-lg bg-[#123b46] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{busyId === item.id ? 'Menyimpan...' : 'Tandai ditinjau'}</button>}
+                              <button onClick={() => void updateStatus(item, 'cancelled')} disabled={busyId === item.id} className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50">Batalkan permintaan</button>
+                            </>
+                          )}
                         </div>
                       )}
                     </article>
@@ -238,6 +252,21 @@ export function HospitalStaffDashboard() {
           </>
         )}
       </main>
+      {activeRegistration && canConvert && (
+        <RegistrationPatientLinker
+          hospitalId={hospitalId}
+          registration={activeRegistration}
+          onClose={() => setActiveRegistration(null)}
+          onConverted={(patientNumber, created) => {
+            setConvertedNumbers((current) => ({ ...current, [activeRegistration.id]: patientNumber }))
+            setActiveRegistration(null)
+            setNotice(created
+              ? `Pasien baru berhasil dibuat dengan nomor rekam medis ${patientNumber}.`
+              : `Pendaftaran berhasil dihubungkan ke pasien ${patientNumber}.`)
+            void loadData()
+          }}
+        />
+      )}
     </div>
   )
 }
