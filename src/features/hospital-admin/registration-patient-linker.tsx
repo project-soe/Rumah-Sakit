@@ -40,10 +40,7 @@ export function RegistrationPatientLinker({ hospitalId, registration, onClose, o
   useEffect(() => {
     let active = true
     const query = search.trim()
-    if (mode !== 'existing' || query.length < 2) {
-      setPatients([])
-      return
-    }
+    if (mode !== 'existing' || query.length < 2) return
     const timer = window.setTimeout(() => {
       void (async () => {
         setLoading(true)
@@ -94,7 +91,7 @@ export function RegistrationPatientLinker({ hospitalId, registration, onClose, o
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 sm:items-center sm:p-5" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 sm:items-center sm:p-5">
       <section role="dialog" aria-modal="true" aria-labelledby="registration-link-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div><p className="text-xs font-bold uppercase tracking-wider text-teal-700">Data induk pasien</p><h2 id="registration-link-title" className="mt-1 text-xl font-semibold text-slate-900">Hubungkan pendaftaran</h2><p className="mt-1 text-sm text-slate-500">{registration.patient_name} · {registration.phone}</p></div>
