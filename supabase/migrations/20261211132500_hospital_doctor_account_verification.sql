@@ -203,7 +203,7 @@ begin
   delete from public.hospital_member_permissions
    where hospital_id = p_hospital_id
      and user_id = v_user_id
-     and permission_code in ('clinical.records.read', 'clinical.records.write');
+     and permission_code in ('patient.identity.read', 'clinical.records.read', 'clinical.records.write');
 
   insert into private.hospital_doctor_account_audit (
     hospital_id, doctor_id, user_id, actor_user_id, action, verification_method
