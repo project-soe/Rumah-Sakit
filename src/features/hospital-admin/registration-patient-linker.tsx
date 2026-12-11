@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, Link2, Plus, Search, X } from 'lucide-react'
+import { Link2, Plus, Search, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 
 type RegistrationForConversion = {
