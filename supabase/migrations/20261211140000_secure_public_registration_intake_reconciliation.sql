@@ -1,5 +1,9 @@
--- Phase 9D: server-only rate limits and access to the Turnstile secret stored in Supabase Vault.
-create table public.registration_intake_rate_limits (
+-- Reconcile the secure public registration intake schema.
+-- The original migration shared version 20261210190000 with patient_master_foundation,
+-- so Supabase could only record one of them. This idempotent migration restores a
+-- unique, ordered migration-history entry and verifies the server-only boundaries.
+
+create table if not exists public.registration_intake_rate_limits (
   hospital_id uuid not null references public.hospitals(id) on delete cascade,
   rate_key_hash text not null check (rate_key_hash ~ '^[0-9a-f]{64}$'),
   window_start timestamptz not null,
@@ -84,3 +88,22 @@ comment on table public.registration_intake_rate_limits is
   'Rate limit buckets for public registration intake. Stores only keyed hashes, never raw IP addresses or phone numbers.';
 comment on function public.get_registration_turnstile_secret() is
   'Server-only accessor for the Turnstile secret stored encrypted in Supabase Vault. Execute is restricted to service_role.';
+
+do $verification$
+begin
+  if to_regclass('public.registration_intake_rate_limits') is null
+     or to_regprocedure('public.consume_registration_rate_limit(uuid,text,integer,integer)') is null
+     or to_regprocedure('public.get_registration_turnstile_secret()') is null then
+    raise exception 'Registration intake security objects are incomplete';
+  end if;
+
+  if has_table_privilege('anon', 'public.registration_intake_rate_limits', 'SELECT')
+     or has_table_privilege('authenticated', 'public.registration_intake_rate_limits', 'SELECT')
+     or has_function_privilege('anon', 'public.consume_registration_rate_limit(uuid,text,integer,integer)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.consume_registration_rate_limit(uuid,text,integer,integer)', 'EXECUTE')
+     or has_function_privilege('anon', 'public.get_registration_turnstile_secret()', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.get_registration_turnstile_secret()', 'EXECUTE') then
+    raise exception 'Registration intake security grants are too broad';
+  end if;
+end;
+$verification$;
