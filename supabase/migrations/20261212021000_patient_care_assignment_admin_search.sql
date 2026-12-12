@@ -49,3 +49,42 @@ grant execute on function public.search_patients_for_care_assignment(uuid, text)
 
 comment on function public.search_patients_for_care_assignment(uuid, text) is
   'Hospital Admin-only limited patient identity search to assign a verified treating doctor. Does not return or grant access to clinical data.';
+
+-- A verified doctor must never obtain tenant-wide identity visibility from a second
+-- non-clinical permission (for example billing.read). Their patient search remains
+-- limited to currently assigned patients only.
+drop policy if exists patients_select_identity_permission on public.patients;
+create policy patients_select_identity_permission
+  on public.patients
+  for select to authenticated
+  using (
+    (
+      not exists (
+        select 1 from public.hospital_doctor_accounts da
+        where da.hospital_id = patients.hospital_id
+          and da.user_id = (select auth.uid())
+          and da.verification_status = 'verified'
+      )
+      and (
+        public.has_hospital_permission(hospital_id, 'patient.identity.read')
+        or public.has_hospital_permission(hospital_id, 'patient.identity.manage')
+        or public.has_hospital_permission(hospital_id, 'billing.read')
+        or public.has_hospital_permission(hospital_id, 'billing.manage')
+      )
+    )
+    or (
+      public.has_hospital_permission(hospital_id, 'clinical.records.read')
+      and exists (
+        select 1
+        from public.hospital_doctor_accounts da
+        join public.patient_care_assignments ca
+          on ca.hospital_id = da.hospital_id
+         and ca.doctor_id = da.doctor_id
+         and ca.patient_id = patients.id
+         and ca.assignment_status = 'active'
+        where da.hospital_id = patients.hospital_id
+          and da.user_id = (select auth.uid())
+          and da.verification_status = 'verified'
+      )
+    )
+  );
