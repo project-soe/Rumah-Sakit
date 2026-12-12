@@ -91,7 +91,7 @@ create index patient_encounters_doctor_timeline
 
 alter table public.patient_encounters enable row level security;
 revoke all on table public.patient_encounters from public, anon, authenticated;
-grant select on table public.patient_encounters to authenticated;
+-- Encounter metadata is returned only by the audited history RPC; no direct SELECT grant.
 
 create policy patient_encounters_select_assigned_doctor
   on public.patient_encounters
