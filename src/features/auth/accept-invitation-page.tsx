@@ -17,9 +17,10 @@ export function AcceptInvitationPage() {
   const [message, setMessage] = useState('')
   const attempted = useRef(false)
   const searchParams = new URLSearchParams(window.location.search)
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
   const token = searchParams.get('token')?.trim() ?? ''
   const verificationReturned = searchParams.get('verified') === '1'
-  const verificationError = searchParams.has('error')
+  const verificationError = searchParams.has('error') || searchParams.has('error_code') || hashParams.has('error') || hashParams.has('error_code')
 
   useEffect(() => {
     if (loading || !session || !token || attempted.current) return
