@@ -124,7 +124,19 @@ export function AcceptInvitationPage() {
   }
 
   if (stage === 'waiting') {
-    return <Notice title="Periksa email Anda" message={message} />
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#f5f7f8] px-5 py-10">
+        <section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <ShieldCheck className="mx-auto size-10 text-teal-700" />
+          <h1 className="mt-5 font-heading text-2xl text-slate-900">Periksa email Anda</h1>
+          <p className="mt-3 text-sm leading-6 text-slate-600">{message}</p>
+          <p className="mt-3 text-sm leading-6 text-slate-500">Jika Anda sudah memiliki akun, tidak perlu mendaftar ulang. Masuk dengan akun tersebut untuk melanjutkan undangan.</p>
+          <a href={`/login?invite_token=${encodeURIComponent(token)}`} className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-[#123b46] px-5 text-sm font-semibold text-white">
+            Sudah punya akun? Masuk
+          </a>
+        </section>
+      </main>
+    )
   }
 
   return (
