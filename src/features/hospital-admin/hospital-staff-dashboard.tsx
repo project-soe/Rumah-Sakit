@@ -4,6 +4,7 @@ import { navigate } from '@/app/router/navigation'
 import { useAuth } from '@/features/auth/use-auth'
 import { StaffPatientDirectory } from '@/features/hospital-admin/staff-patient-directory'
 import { RegistrationPatientLinker } from '@/features/hospital-admin/registration-patient-linker'
+import { DoctorRmeWorkspace } from '@/features/hospital-admin/doctor-rme-workspace'
 import { supabase } from '@/lib/supabase'
 
 type RegistrationStatus = 'submitted' | 'reviewed' | 'scheduled' | 'cancelled'
@@ -194,6 +195,7 @@ export function HospitalStaffDashboard() {
         {notice && <p role="status" className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">{notice}</p>}
 
         <StaffPatientDirectory hospitalId={hospitalId} permissions={permissions} />
+        <DoctorRmeWorkspace hospitalId={hospitalId} permissions={permissions} />
 
         {!loading && !canRead ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-8 text-center"><ShieldCheck className="mx-auto size-9 text-slate-300" /><h3 className="mt-3 font-semibold text-slate-900">Izin pendaftaran belum diberikan</h3><p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">Hubungi Hospital Admin rumah sakit ini untuk meminta izin Lihat Pendaftaran atau Kelola Pendaftaran. Keanggotaan staf saja tidak otomatis membuka data pasien.</p></section>
