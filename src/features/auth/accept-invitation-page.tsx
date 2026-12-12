@@ -11,6 +11,8 @@ export function AcceptInvitationPage() {
   const [fullName, setFullName] = useState('')
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
+  const [otp, setOtp] = useState('')
+  const [otpBusy, setOtpBusy] = useState(false)
   const [stage, setStage] = useState<Stage>('form')
   const [message, setMessage] = useState('')
   const attempted = useRef(false)
@@ -87,6 +89,39 @@ export function AcceptInvitationPage() {
     setMessage('Akun awal berhasil dibuat. Buka email konfirmasi dari Supabase pada alamat tersebut. Setelah konfirmasi, Anda akan kembali ke halaman ini untuk mengaktifkan keanggotaan.')
   }
 
+  async function handleVerifyOtp(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const normalizedEmail = email.trim().toLowerCase()
+    const normalizedOtp = otp.replace(/\D/g, '')
+    if (!normalizedEmail || normalizedOtp.length !== 6) {
+      setMessage('Masukkan email undangan dan kode OTP 6 digit dari email konfirmasi.')
+      return
+    }
+    setOtpBusy(true)
+    setMessage('')
+    const { data, error } = await supabase.auth.verifyOtp({
+      email: normalizedEmail,
+      token: normalizedOtp,
+      type: 'email',
+    })
+    if (error || !data.session) {
+      setOtpBusy(false)
+      setMessage('Kode OTP tidak valid atau sudah kedaluwarsa. Periksa kode pada email konfirmasi terbaru.')
+      return
+    }
+    attempted.current = true
+    setStage('accepting')
+    const { error: acceptError } = await supabase.rpc('accept_invitation', { p_token: token })
+    setOtpBusy(false)
+    if (acceptError) {
+      setStage('error')
+      setMessage('Email berhasil diverifikasi, tetapi undangan belum dapat diterima. Pastikan akun menggunakan email yang diundang dan minta administrator mengirim undangan baru bila diperlukan.')
+      return
+    }
+    setStage('success')
+    setMessage('Email berhasil diverifikasi dan undangan diterima. Keanggotaan rumah sakit Anda sudah aktif.')
+    window.setTimeout(() => window.location.replace('/dashboard'), 1200)
+  }
   async function signOutOtherAccount() {
     await supabase.auth.signOut()
     window.location.reload()
@@ -106,34 +141,32 @@ export function AcceptInvitationPage() {
     return <main className="flex min-h-screen items-center justify-center bg-[#f5f7f8] px-5 py-10"><section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"><ShieldCheck className="size-9 text-amber-600" /><h1 className="mt-5 font-heading text-2xl text-slate-900">Perlu akun yang sesuai</h1><p className="mt-3 text-sm leading-6 text-slate-600">{message}</p><button onClick={() => void signOutOtherAccount()} className="mt-6 h-11 rounded-xl bg-[#123b46] px-5 text-sm font-semibold text-white">Keluar dan gunakan akun yang diundang</button></section></main>
   }
 
-  if (!session && (verificationReturned || verificationError)) {
+  if (!session && (stage === 'waiting' || verificationReturned || verificationError)) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#f5f7f8] px-5 py-10">
-        <section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <ShieldCheck className="mx-auto size-10 text-teal-700" />
-          <h1 className="mt-5 font-heading text-2xl text-slate-900">Lanjutkan aktivasi akun</h1>
-          <p className="mt-3 text-sm leading-6 text-slate-600">
-            Tautan verifikasi sudah diproses atau tidak dapat digunakan kembali. Jika email Anda telah terverifikasi, masuk menggunakan email dan kata sandi yang dibuat saat pendaftaran. Kami akan melanjutkan penerimaan undangan setelah Anda masuk.
-          </p>
-          <a href={`/login?invite_token=${encodeURIComponent(token)}`} className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-[#123b46] px-5 text-sm font-semibold text-white">
-            Masuk dan lanjutkan undangan
-          </a>
-        </section>
-      </main>
-    )
-  }
-
-  if (stage === 'waiting') {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f5f7f8] px-5 py-10">
-        <section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <ShieldCheck className="mx-auto size-10 text-teal-700" />
-          <h1 className="mt-5 font-heading text-2xl text-slate-900">Periksa email Anda</h1>
-          <p className="mt-3 text-sm leading-6 text-slate-600">{message}</p>
-          <p className="mt-3 text-sm leading-6 text-slate-500">Jika Anda sudah memiliki akun, tidak perlu mendaftar ulang. Masuk dengan akun tersebut untuk melanjutkan undangan.</p>
-          <a href={`/login?invite_token=${encodeURIComponent(token)}`} className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-[#123b46] px-5 text-sm font-semibold text-white">
-            Sudah punya akun? Masuk
-          </a>
+        <section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+          <div className="text-center">
+            <ShieldCheck className="mx-auto size-10 text-teal-700" />
+            <h1 className="mt-5 font-heading text-2xl text-slate-900">Verifikasi email Anda</h1>
+            <p className="mt-3 text-sm leading-6 text-slate-600">
+              {message || 'Buka email konfirmasi dari Supabase. Anda bisa klik tautan verifikasi atau masukkan kode OTP 6 digit di bawah ini.'}
+            </p>
+          </div>
+          <form onSubmit={handleVerifyOtp} className="mt-7 space-y-4">
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-medium text-slate-700">Email undangan</span>
+              <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm outline-none focus:border-teal-700" placeholder="email yang menerima undangan" />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-medium text-slate-700">Kode OTP 6 digit</span>
+              <input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} className="h-12 w-full rounded-xl border border-slate-200 px-3.5 text-center text-xl font-semibold tracking-[0.45em] outline-none focus:border-teal-700" placeholder="000000" />
+            </label>
+            <button disabled={otpBusy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#123b46] text-sm font-semibold text-white disabled:opacity-60">
+              {otpBusy ? 'Memverifikasi...' : 'Verifikasi dengan kode OTP'}
+            </button>
+          </form>
+          <p className="mt-5 text-center text-xs leading-5 text-slate-500">Jika tautan email sudah kedaluwarsa atau dibuka otomatis oleh pemindai email, gunakan kode OTP dari email yang sama. Jangan bagikan kode ini kepada siapa pun.</p>
+          <a href={'/login?invite_token=' + encodeURIComponent(token)} className="mt-5 block text-center text-sm font-semibold text-teal-800">Sudah punya akun? Masuk</a>
         </section>
       </main>
     )
