@@ -4,7 +4,6 @@ import { supabase } from '@/lib/supabase'
 
 type PatientOption = { id: string; patient_number: string; full_name: string; birth_date: string; phone: string }
 type DoctorOption = { id: string; full_name: string; academic_title: string | null }
-type DoctorAccount = { doctor_id: string; user_id: string; verification_status: 'verified' | 'revoked' }
 type Assignment = { id: string; doctor_id: string; assigned_at: string }
 
 export function HospitalPatientCareAssignmentManager({ hospitalId }: { hospitalId: string }) {
