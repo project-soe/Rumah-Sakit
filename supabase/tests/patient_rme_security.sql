@@ -20,6 +20,7 @@ begin
   end if;
 
   if has_table_privilege('anon','public.patient_encounters','SELECT')
+     or has_table_privilege('authenticated','public.patient_encounters','SELECT')
      or has_table_privilege('anon','public.clinical_notes','SELECT')
      or has_table_privilege('authenticated','public.clinical_notes','SELECT')
      or has_table_privilege('authenticated','public.clinical_notes','INSERT')
