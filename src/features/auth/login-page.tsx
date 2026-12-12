@@ -23,6 +23,11 @@ export function LoginPage() {
       setMessage('Email atau kata sandi tidak valid. Periksa kembali lalu coba lagi.')
       return
     }
+    const invitationToken = new URLSearchParams(window.location.search).get('invite_token')?.trim()
+    if (invitationToken) {
+      navigate(`/accept-invitation?token=${encodeURIComponent(invitationToken)}`, true)
+      return
+    }
     navigate('/dashboard', true)
   }
 
