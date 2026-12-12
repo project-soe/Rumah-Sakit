@@ -37,6 +37,7 @@ import { HospitalMediaLibrary } from '@/features/hospital-admin/hospital-media-l
 import { HospitalNewsGalleryManager } from '@/features/hospital-admin/hospital-news-gallery-manager'
 import { HospitalSiteCustomization } from '@/features/hospital-admin/hospital-site-customization'
 import { HospitalRegistrationAccessManager } from '@/features/hospital-admin/hospital-registration-access-manager'
+import { HospitalPatientCareAssignmentManager } from '@/features/hospital-admin/hospital-patient-care-assignment-manager'
 
 type Hospital = {
   id: string
@@ -70,7 +71,7 @@ type Usage = {
   storage_bytes: { used: number; limit: number | null }
 }
 
-type View = 'overview' | 'members' | 'invitations' | 'registration-access' | 'profile' | 'slug' | 'contacts' | 'services' | 'doctors' | 'doctor-operations' | 'media' | 'news-gallery' | 'site-customization'
+type View = 'overview' | 'members' | 'invitations' | 'registration-access' | 'care-assignments' | 'profile' | 'slug' | 'contacts' | 'services' | 'doctors' | 'doctor-operations' | 'media' | 'news-gallery' | 'site-customization'
 
 const dateFormatter = new Intl.DateTimeFormat('id-ID', {
   day: '2-digit',
@@ -306,6 +307,7 @@ export function HospitalAdminDashboard() {
     { id: 'members', label: 'Pengguna', icon: Users },
     { id: 'invitations', label: 'Undangan', icon: UserRoundCheck },
     { id: 'registration-access', label: 'Akses pendaftaran', icon: ShieldCheck },
+    { id: 'care-assignments', label: 'Penugasan dokter', icon: UserRoundCheck },
   ]
 
   return (
@@ -431,6 +433,7 @@ export function HospitalAdminDashboard() {
             {view === 'news-gallery' && <HospitalNewsGalleryManager hospitalId={hospitalId} />}
             {view === 'site-customization' && <HospitalSiteCustomization hospitalId={hospitalId} />}
             {view === 'registration-access' && <HospitalRegistrationAccessManager hospitalId={hospitalId} />}
+            {view === 'care-assignments' && <HospitalPatientCareAssignmentManager hospitalId={hospitalId} />}
             {view === 'members' && (
               <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
