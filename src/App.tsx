@@ -56,6 +56,11 @@ function AppRoutes() {
     if (path === '/' || !authPaths.includes(path)) return
     if (path === '/accept-invitation') return
     if (loading || accessLoading) return
+    const invitationToken = new URLSearchParams(window.location.search).get('invite_token')?.trim()
+    if (session && path === '/login' && invitationToken) {
+      navigate(`/accept-invitation?token=${encodeURIComponent(invitationToken)}`, true)
+      return
+    }
     const hasAdminAccess = memberships.some((membership) => membership.role === 'hospital_admin')
     const hasStaffAccess = memberships.some((membership) => membership.role === 'hospital_staff')
     const hasAccess = isSuperadmin || hasAdminAccess || hasStaffAccess
