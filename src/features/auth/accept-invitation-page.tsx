@@ -14,7 +14,10 @@ export function AcceptInvitationPage() {
   const [stage, setStage] = useState<Stage>('form')
   const [message, setMessage] = useState('')
   const attempted = useRef(false)
-  const token = new URLSearchParams(window.location.search).get('token')?.trim() ?? ''
+  const searchParams = new URLSearchParams(window.location.search)
+  const token = searchParams.get('token')?.trim() ?? ''
+  const verificationReturned = searchParams.get('verified') === '1'
+  const verificationError = searchParams.has('error')
 
   useEffect(() => {
     if (loading || !session || !token || attempted.current) return
@@ -56,7 +59,7 @@ export function AcceptInvitationPage() {
       password,
       options: {
         data: { full_name: fullName.trim() },
-        emailRedirectTo: `${window.location.origin}/accept-invitation?token=${encodeURIComponent(token)}`,
+        emailRedirectTo: `${window.location.origin}/accept-invitation?token=${encodeURIComponent(token)}&verified=1`,
       },
     })
     if (error) {
@@ -101,6 +104,23 @@ export function AcceptInvitationPage() {
 
   if (session && stage === 'error') {
     return <main className="flex min-h-screen items-center justify-center bg-[#f5f7f8] px-5 py-10"><section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"><ShieldCheck className="size-9 text-amber-600" /><h1 className="mt-5 font-heading text-2xl text-slate-900">Perlu akun yang sesuai</h1><p className="mt-3 text-sm leading-6 text-slate-600">{message}</p><button onClick={() => void signOutOtherAccount()} className="mt-6 h-11 rounded-xl bg-[#123b46] px-5 text-sm font-semibold text-white">Keluar dan gunakan akun yang diundang</button></section></main>
+  }
+
+  if (!session && (verificationReturned || verificationError)) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#f5f7f8] px-5 py-10">
+        <section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <ShieldCheck className="mx-auto size-10 text-teal-700" />
+          <h1 className="mt-5 font-heading text-2xl text-slate-900">Lanjutkan aktivasi akun</h1>
+          <p className="mt-3 text-sm leading-6 text-slate-600">
+            Tautan verifikasi sudah diproses atau tidak dapat digunakan kembali. Jika email Anda telah terverifikasi, masuk menggunakan email dan kata sandi yang dibuat saat pendaftaran. Kami akan melanjutkan penerimaan undangan setelah Anda masuk.
+          </p>
+          <a href={`/login?invite_token=${encodeURIComponent(token)}`} className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-[#123b46] px-5 text-sm font-semibold text-white">
+            Masuk dan lanjutkan undangan
+          </a>
+        </section>
+      </main>
+    )
   }
 
   if (stage === 'waiting') {
