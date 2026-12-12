@@ -60,18 +60,21 @@ export function DoctorRmeWorkspace({ hospitalId, permissions }: { hospitalId: st
       void (async () => {
         setLoading(true)
         setError('')
-        const { data, error: searchError } = await supabase.from('patients')
-          .select('id,patient_number,full_name,birth_date,gender,phone')
-          .eq('hospital_id', hospitalId)
-          .or(`full_name.ilike.%${term}%,patient_number.ilike.%${term}%`)
-          .order('full_name')
-          .limit(30)
+        const pattern = `%${term}%`
+        const [nameResult, numberResult] = await Promise.all([
+          supabase.from('patients').select('id,patient_number,full_name,birth_date,gender,phone')
+            .eq('hospital_id', hospitalId).ilike('full_name', pattern).order('full_name').limit(30),
+          supabase.from('patients').select('id,patient_number,full_name,birth_date,gender,phone')
+            .eq('hospital_id', hospitalId).ilike('patient_number', pattern).order('patient_number').limit(30),
+        ])
         if (!active) return
-        if (searchError) {
+        if (nameResult.error || numberResult.error) {
           setError('Pencarian pasien gagal. Pastikan penugasan aktif dan izin klinis tersedia.')
           setPatients([])
         } else {
-          setPatients((data ?? []) as AssignedPatient[])
+          const merged = new Map<string, AssignedPatient>()
+          for (const patient of [...(nameResult.data ?? []), ...(numberResult.data ?? [])]) merged.set(patient.id, patient as AssignedPatient)
+          setPatients([...merged.values()].slice(0, 30))
         }
         setLoading(false)
       })()
