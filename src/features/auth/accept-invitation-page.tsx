@@ -67,10 +67,13 @@ export function AcceptInvitationPage() {
       },
     })
     if (error) {
-      setStage('error')
-      setMessage(error.message.toLowerCase().includes('already registered')
-        ? 'Email ini sudah memiliki akun. Silakan masuk menggunakan akun tersebut, lalu buka kembali tautan undangan.'
-        : 'Pendaftaran belum berhasil. Periksa email dan kata sandi, lalu coba lagi.')
+      if (error.message.toLowerCase().includes('already registered')) {
+        setStage('waiting')
+        setMessage('Email ini sudah memiliki akun. Jika akun belum terverifikasi, masukkan email pada bagian verifikasi lalu kirim ulang OTP atau link. Jika sudah terverifikasi, silakan masuk menggunakan akun tersebut.')
+      } else {
+        setStage('error')
+        setMessage('Pendaftaran belum berhasil. Periksa email dan kata sandi, lalu coba lagi.')
+      }
       return
     }
     if (data.session) {
