@@ -284,9 +284,8 @@ export function HospitalAdminDashboard() {
 
   async function revokeInvitation(invitation: Invitation) {
     if (invitation.status !== 'pending' || busyInvitation) return
-    if (!window.confirm(`Cabut undangan untuk ${invitation.email}?`)) return
     setBusyInvitation(invitation.id)
-    setNotice('')
+    setNotice('Sedang mencabut undangan...')
     try {
       const { data, error } = await supabase.rpc('revoke_invitation', {
         p_invitation_id: invitation.id,
@@ -294,7 +293,7 @@ export function HospitalAdminDashboard() {
       })
 
       if (error) {
-        setNotice('Undangan gagal dicabut. Operasi ditolak atau belum tersedia di database. Perbarui aplikasi dan migrasi, lalu coba lagi.')
+        setNotice(`Undangan gagal dicabut: ${error.message}`)
         return
       }
       if (data !== true) {
@@ -307,6 +306,10 @@ export function HospitalAdminDashboard() {
         item.id === invitation.id ? { ...item, status: 'revoked' } : item,
       ))
       setNotice('Undangan berhasil dicabut.')
+    } catch (error) {
+      setNotice(error instanceof Error
+        ? `Koneksi gagal saat mencabut undangan: ${error.message}`
+        : 'Koneksi gagal saat mencabut undangan. Silakan coba lagi.')
     } finally {
       setBusyInvitation(null)
     }
