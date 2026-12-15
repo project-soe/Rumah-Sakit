@@ -284,33 +284,32 @@ export function HospitalAdminDashboard() {
 
   async function revokeInvitation(invitation: Invitation) {
     if (invitation.status !== 'pending' || busyInvitation) return
-    if (!window.confirm(`Cabut undangan untuk ${invitation.email}?`)) return
     setBusyInvitation(invitation.id)
-    setNotice('')
+    setNotice('Sedang mencabut undangan...')
     try {
-      const { data, error } = await supabase
-        .from('invitations')
-        .update({ status: 'revoked' })
-        .eq('id', invitation.id)
-        .eq('hospital_id', hospitalId)
-        .eq('status', 'pending')
-        .select('id,status')
-        .maybeSingle()
+      const { data, error } = await supabase.rpc('revoke_invitation', {
+        p_invitation_id: invitation.id,
+        p_hospital_id: hospitalId,
+      })
 
       if (error) {
-        setNotice('Undangan gagal dicabut. Periksa hak akses Anda, lalu coba lagi.')
+        setNotice(`Undangan gagal dicabut: ${error.message}`)
         return
       }
-      if (!data || data.status !== 'revoked') {
+      if (data !== true) {
         await loadData()
-        setNotice('Undangan tidak berubah. Mungkin sudah dicabut, kedaluwarsa, atau Anda tidak lagi memiliki akses ke workspace ini.')
+        setNotice('Undangan tidak berubah. Mungkin sudah dicabut, kedaluwarsa, atau tidak lagi berstatus menunggu.')
         return
       }
 
       setInvitations((current) => current.map((item) =>
-        item.id === data.id ? { ...item, status: 'revoked' } : item,
+        item.id === invitation.id ? { ...item, status: 'revoked' } : item,
       ))
       setNotice('Undangan berhasil dicabut.')
+    } catch (error) {
+      setNotice(error instanceof Error
+        ? `Koneksi gagal saat mencabut undangan: ${error.message}`
+        : 'Koneksi gagal saat mencabut undangan. Silakan coba lagi.')
     } finally {
       setBusyInvitation(null)
     }

@@ -13,6 +13,7 @@ export function AcceptInvitationPage() {
   const [confirmation, setConfirmation] = useState('')
   const [otp, setOtp] = useState('')
   const [otpBusy, setOtpBusy] = useState(false)
+  const [resendBusy, setResendBusy] = useState(false)
   const [stage, setStage] = useState<Stage>('form')
   const [message, setMessage] = useState('')
   const attempted = useRef(false)
@@ -66,10 +67,13 @@ export function AcceptInvitationPage() {
       },
     })
     if (error) {
-      setStage('error')
-      setMessage(error.message.toLowerCase().includes('already registered')
-        ? 'Email ini sudah memiliki akun. Silakan masuk menggunakan akun tersebut, lalu buka kembali tautan undangan.'
-        : 'Pendaftaran belum berhasil. Periksa email dan kata sandi, lalu coba lagi.')
+      if (error.message.toLowerCase().includes('already registered')) {
+        setStage('waiting')
+        setMessage('Email ini sudah memiliki akun. Jika akun belum terverifikasi, masukkan email pada bagian verifikasi lalu kirim ulang OTP atau link. Jika sudah terverifikasi, silakan masuk menggunakan akun tersebut.')
+      } else {
+        setStage('error')
+        setMessage('Pendaftaran belum berhasil. Periksa email dan kata sandi, lalu coba lagi.')
+      }
       return
     }
     if (data.session) {
@@ -88,6 +92,33 @@ export function AcceptInvitationPage() {
     }
     setStage('waiting')
     setMessage('Akun awal berhasil dibuat. Buka email konfirmasi dari Supabase pada alamat tersebut. Setelah konfirmasi, Anda akan kembali ke halaman ini untuk mengaktifkan keanggotaan.')
+  }
+
+  async function handleResendVerification() {
+    const normalizedEmail = email.trim().toLowerCase()
+    if (!normalizedEmail) {
+      setMessage('Masukkan email yang digunakan saat pendaftaran terlebih dahulu.')
+      return
+    }
+    setResendBusy(true)
+    setMessage('')
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: normalizedEmail,
+      options: {
+        emailRedirectTo: `${window.location.origin}/accept-invitation?token=${encodeURIComponent(token)}&verified=1`,
+      },
+    })
+    setResendBusy(false)
+    if (error) {
+      const lowerMessage = error.message.toLowerCase()
+      setMessage(lowerMessage.includes('already confirmed')
+        ? 'Email akun ini sudah terverifikasi. Silakan masuk menggunakan akun tersebut untuk menerima undangan.'
+        : 'Email verifikasi belum dapat dikirim ulang. Tunggu sebentar sebelum mencoba lagi, lalu periksa konfigurasi email jika masalah berlanjut.')
+      return
+    }
+    setStage('waiting')
+    setMessage('Permintaan kirim ulang berhasil diproses. Periksa Kotak Masuk, Spam, dan Promosi. Gunakan OTP terbaru atau tautan verifikasi yang paling baru.')
   }
 
   async function handleVerifyOtp(event: FormEvent<HTMLFormElement>) {
@@ -166,7 +197,15 @@ export function AcceptInvitationPage() {
               {otpBusy ? 'Memverifikasi...' : 'Verifikasi dengan kode OTP'}
             </button>
           </form>
-          <p className="mt-5 text-center text-xs leading-5 text-slate-500">Jika tautan email sudah kedaluwarsa atau dibuka otomatis oleh pemindai email, gunakan kode OTP dari email yang sama. Jangan bagikan kode ini kepada siapa pun.</p>
+          <button
+            type="button"
+            disabled={resendBusy}
+            onClick={() => void handleResendVerification()}
+            className="mt-3 flex h-11 w-full items-center justify-center rounded-xl border border-teal-800 px-4 text-sm font-semibold text-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {resendBusy ? 'Mengirim ulang...' : 'Kirim ulang OTP / link verifikasi'}
+          </button>
+          <p className="mt-5 text-center text-xs leading-5 text-slate-500">Jika tautan email sudah kedaluwarsa atau dibuka otomatis oleh pemindai email, gunakan OTP terbaru. Periksa juga folder Spam dan Promosi. Jangan bagikan kode ini kepada siapa pun.</p>
           <a href={'/login?invite_token=' + encodeURIComponent(token)} className="mt-5 block text-center text-sm font-semibold text-teal-800">Sudah punya akun? Masuk</a>
         </section>
       </main>
