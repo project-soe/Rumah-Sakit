@@ -136,6 +136,7 @@ export function HospitalAdminDashboard() {
   const [notice, setNotice] = useState('')
   const [search, setSearch] = useState('')
   const [busyMember, setBusyMember] = useState<string | null>(null)
+  const [busyInvitation, setBusyInvitation] = useState<string | null>(null)
   const [inviteEmail, setInviteEmail] = useState('')
   const [creatingInvitation, setCreatingInvitation] = useState(false)
   const [invitationLink, setInvitationLink] = useState('')
@@ -282,16 +283,37 @@ export function HospitalAdminDashboard() {
   }
 
   async function revokeInvitation(invitation: Invitation) {
-    if (invitation.status !== 'pending') return
+    if (invitation.status !== 'pending' || busyInvitation) return
     if (!window.confirm(`Cabut undangan untuk ${invitation.email}?`)) return
+    setBusyInvitation(invitation.id)
     setNotice('')
-    const { error } = await supabase.from('invitations').update({ status: 'revoked' }).eq('id', invitation.id).eq('hospital_id', hospitalId).eq('status', 'pending')
-    if (error) {
-      setNotice('Undangan gagal dicabut. Silakan coba lagi.')
-      return
+    try {
+      const { data, error } = await supabase
+        .from('invitations')
+        .update({ status: 'revoked' })
+        .eq('id', invitation.id)
+        .eq('hospital_id', hospitalId)
+        .eq('status', 'pending')
+        .select('id,status')
+        .maybeSingle()
+
+      if (error) {
+        setNotice('Undangan gagal dicabut. Periksa hak akses Anda, lalu coba lagi.')
+        return
+      }
+      if (!data || data.status !== 'revoked') {
+        await loadData()
+        setNotice('Undangan tidak berubah. Mungkin sudah dicabut, kedaluwarsa, atau Anda tidak lagi memiliki akses ke workspace ini.')
+        return
+      }
+
+      setInvitations((current) => current.map((item) =>
+        item.id === data.id ? { ...item, status: 'revoked' } : item,
+      ))
+      setNotice('Undangan berhasil dicabut.')
+    } finally {
+      setBusyInvitation(null)
     }
-    setInvitations((current) => current.map((item) => item.id === invitation.id ? { ...item, status: 'revoked' } : item))
-    setNotice('Undangan berhasil dicabut.')
   }
 
   async function handleSignOut() {
@@ -482,7 +504,7 @@ export function HospitalAdminDashboard() {
                 <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                   <div className="border-b border-slate-100 p-5 sm:px-6"><h2 className="font-semibold text-slate-900">Riwayat undangan</h2><p className="mt-1 text-sm text-slate-500">Pantau status undangan untuk workspace ini.</p></div>
                   {loading ? <p className="p-8 text-center text-sm text-slate-500">Memuat undangan...</p> : invitations.length === 0 ? <div className="p-10 text-center"><CalendarDays className="mx-auto size-8 text-slate-300" /><p className="mt-3 font-medium text-slate-700">Belum ada undangan</p><p className="mt-1 text-sm text-slate-500">Undangan staf yang dibuat akan muncul di sini.</p></div> : (
-                    <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400"><tr><th className="px-6 py-3 font-semibold">Email</th><th className="px-6 py-3 font-semibold">Peran</th><th className="px-6 py-3 font-semibold">Status</th><th className="px-6 py-3 font-semibold">Kedaluwarsa</th><th className="px-6 py-3 text-right font-semibold">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{invitations.map((invitation) => <tr key={invitation.id}><td className="px-6 py-4 font-medium text-slate-800">{invitation.email}</td><td className="px-6 py-4 text-slate-500">{invitation.role === 'hospital_admin' ? 'Hospital Admin' : 'Staf rumah sakit'}</td><td className="px-6 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${invitation.status === 'pending' ? 'bg-amber-50 text-amber-700' : invitation.status === 'accepted' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{invitation.status === 'pending' ? 'Menunggu' : invitation.status === 'accepted' ? 'Diterima' : 'Dicabut'}</span></td><td className="px-6 py-4 text-slate-500">{formatDate(invitation.expires_at)}</td><td className="px-6 py-4 text-right">{invitation.status === 'pending' ? <button onClick={() => void revokeInvitation(invitation)} className="rounded-lg px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Cabut</button> : <span className="text-xs text-slate-400">—</span>}</td></tr>)}</tbody></table></div>
+                    <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400"><tr><th className="px-6 py-3 font-semibold">Email</th><th className="px-6 py-3 font-semibold">Peran</th><th className="px-6 py-3 font-semibold">Status</th><th className="px-6 py-3 font-semibold">Kedaluwarsa</th><th className="px-6 py-3 text-right font-semibold">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{invitations.map((invitation) => <tr key={invitation.id}><td className="px-6 py-4 font-medium text-slate-800">{invitation.email}</td><td className="px-6 py-4 text-slate-500">{invitation.role === 'hospital_admin' ? 'Hospital Admin' : 'Staf rumah sakit'}</td><td className="px-6 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${invitation.status === 'pending' ? 'bg-amber-50 text-amber-700' : invitation.status === 'accepted' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{invitation.status === 'pending' ? 'Menunggu' : invitation.status === 'accepted' ? 'Diterima' : 'Dicabut'}</span></td><td className="px-6 py-4 text-slate-500">{formatDate(invitation.expires_at)}</td><td className="px-6 py-4 text-right">{invitation.status === 'pending' ? <button disabled={busyInvitation === invitation.id} onClick={() => void revokeInvitation(invitation)} className="rounded-lg px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-wait disabled:opacity-50">{busyInvitation === invitation.id ? 'Mencabut...' : 'Cabut'}</button> : <span className="text-xs text-slate-400">—</span>}</td></tr>)}</tbody></table></div>
                   )}
                 </section>
               </div>
