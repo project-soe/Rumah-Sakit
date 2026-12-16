@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export function IntroOpening() {
   const [visible, setVisible] = useState(true);
@@ -23,9 +23,9 @@ export function IntroOpening() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = window.setTimeout(() => finish(), reduced ? 650 : 2200);
     return () => window.clearTimeout(timer);
-  }, [visible, exiting]);
+  }, [visible, exiting, finish]);
 
-  function finish() {
+  const finish = useCallback(() => {
     try {
       window.sessionStorage.setItem("susa-opening-seen", "1");
     } catch {
@@ -33,7 +33,7 @@ export function IntroOpening() {
     }
     setExiting(true);
     window.setTimeout(() => setVisible(false), 650);
-  }
+  }, []);
 
   if (!visible) return null;
 
