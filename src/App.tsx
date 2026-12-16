@@ -9,6 +9,7 @@ import { HospitalAdminDashboard } from '@/features/hospital-admin/hospital-admin
 import { HospitalStaffDashboard } from '@/features/hospital-admin/hospital-staff-dashboard'
 import { AcceptInvitationPage } from '@/features/auth/accept-invitation-page'
 import { PublicSiteEntry } from '@/features/public-website/public-hospital-website'
+import { IntroOpening } from '@/components/shared/intro-opening'
 
 function LoadingScreen() {
   return (
@@ -78,7 +79,7 @@ function AppRoutes() {
   if (loading || (session && accessLoading)) return <LoadingScreen />
   if (path === '/accept-invitation') return <AcceptInvitationPage />
   if (path === '/reset-password' && session) return <ResetPasswordPage />
-  if (path === '/' || !authPaths.includes(path)) return <PublicSiteEntry path={path} />
+  if (path === '/' || !authPaths.includes(path)) return <><IntroOpening /><PublicSiteEntry path={path} /></>
   if (!session) return <LoginPage />
   if (path === '/no-access') return <NoAccessPage />
   if (path === '/staff') return <HospitalStaffDashboard />
