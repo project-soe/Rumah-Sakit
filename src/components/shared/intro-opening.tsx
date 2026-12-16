@@ -1,49 +1,49 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 
 export function IntroOpening() {
-  const [visible, setVisible] = useState(true);
-  const [exiting, setExiting] = useState(false);
-
-  const finish = useCallback(() => {
-    try {
-      window.sessionStorage.setItem("susa-opening-seen", "1");
-    } catch {
-      // The intro still works when session storage is blocked.
-    }
-    setExiting(true);
-    window.setTimeout(() => setVisible(false), 650);
-  }, []);
+  const introRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const intro = introRef.current;
+    if (!intro) return;
+
     try {
       if (window.sessionStorage.getItem("susa-opening-seen") === "1") {
-        setVisible(false);
+        intro.remove();
         return;
       }
     } catch {
       // Storage can be unavailable in private/restricted browsing modes.
     }
-    return () => undefined;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let removed = false;
+    const finish = () => {
+      if (removed) return;
+      removed = true;
+      try { window.sessionStorage.setItem("susa-opening-seen", "1"); } catch {
+        // The intro still works when session storage is blocked.
+      }
+      intro.classList.add("is-done");
+      window.setTimeout(() => intro.remove(), reduced ? 150 : 700);
+    };
+    const skip = (event: Event) => {
+      if ((event.target as HTMLElement).closest("button")) event.stopPropagation();
+      finish();
+    };
+    intro.addEventListener("click", skip);
+    const timer = window.setTimeout(finish, reduced ? 650 : 2200);
+
+    return () => {
+      window.clearTimeout(timer);
+      intro.removeEventListener("click", skip);
+    };
   }, []);
 
-  useEffect(() => {
-    if (!visible || exiting) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = window.setTimeout(() => finish(), reduced ? 650 : 2200);
-    return () => window.clearTimeout(timer);
-  }, [visible, exiting, finish]);
-
-  if (!visible) return null;
-
   return (
-    <div
-      className={`susa-opening${exiting ? " is-done" : ""}`}
-      role="status"
-      aria-label="Susa.Sosa"
-      onClick={finish}
-    >
+    <div ref={introRef} className="susa-opening" role="status" aria-label="Susa.Sosa">
       <div className="susa-opening__content">
         <svg className="susa-opening__logo" viewBox="260 220 500 620" aria-hidden="true">
           <g fill="currentColor">
@@ -57,9 +57,7 @@ export function IntroOpening() {
         <p className="susa-opening__name">Susa.Sosa</p>
         <p className="susa-opening__caption">Digital experience</p>
       </div>
-      <button className="susa-opening__skip" type="button" onClick={(event) => { event.stopPropagation(); finish(); }}>
-        Lewati
-      </button>
+      <button className="susa-opening__skip" type="button">Lewati</button>
       <style>{`
         .susa-opening{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f5f5f5;opacity:1;visibility:visible;transition:opacity .65s cubic-bezier(.22,1,.36,1),visibility .65s}
         .susa-opening.is-done{opacity:0;visibility:hidden;pointer-events:none}
