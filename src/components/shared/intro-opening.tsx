@@ -11,7 +11,7 @@ export function IntroOpening() {
 
     try {
       if (window.sessionStorage.getItem("susa-opening-seen") === "1") {
-        intro.remove();
+        intro.classList.add("is-done");
         return;
       }
     } catch {
@@ -27,7 +27,6 @@ export function IntroOpening() {
         // The intro still works when session storage is blocked.
       }
       intro.classList.add("is-done");
-      window.setTimeout(() => intro.remove(), reduced ? 150 : 700);
     };
     const skip = (event: Event) => {
       if ((event.target as HTMLElement).closest("button")) event.stopPropagation();
