@@ -6,6 +6,16 @@ export function IntroOpening() {
   const [visible, setVisible] = useState(true);
   const [exiting, setExiting] = useState(false);
 
+  const finish = useCallback(() => {
+    try {
+      window.sessionStorage.setItem("susa-opening-seen", "1");
+    } catch {
+      // The intro still works when session storage is blocked.
+    }
+    setExiting(true);
+    window.setTimeout(() => setVisible(false), 650);
+  }, []);
+
   useEffect(() => {
     try {
       if (window.sessionStorage.getItem("susa-opening-seen") === "1") {
@@ -24,16 +34,6 @@ export function IntroOpening() {
     const timer = window.setTimeout(() => finish(), reduced ? 650 : 2200);
     return () => window.clearTimeout(timer);
   }, [visible, exiting, finish]);
-
-  const finish = useCallback(() => {
-    try {
-      window.sessionStorage.setItem("susa-opening-seen", "1");
-    } catch {
-      // The intro still works when session storage is blocked.
-    }
-    setExiting(true);
-    window.setTimeout(() => setVisible(false), 650);
-  }, []);
 
   if (!visible) return null;
 
